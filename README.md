@@ -216,13 +216,16 @@ jobs:
 
 **File**: `.github/workflows/protect-master-reusable.yml`
 
-Blocks direct pushes to master branch (only allows PR merges).
+Flags direct pushes to the protected branch. A push passes only if GitHub lists a merged PR into that branch for its latest commit; the commit message does not matter. The job runs after the push, so use branch protection to block pushes outright.
 
 **Usage**:
 
 ```yaml
 jobs:
   protect-master:
+    permissions:
+      contents: read
+      pull-requests: read
     uses: maxrantil/.github/.github/workflows/protect-master-reusable.yml@main
     with:
       protected-branch: 'master'
