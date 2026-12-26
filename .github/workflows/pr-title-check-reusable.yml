@@ -20,9 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check PR title follows conventional format
+        env:
+          # Event text goes through env so bash never parses it as code
+          TITLE: ${{ github.event.pull_request.title }}
         run: |
-          TITLE="${{ github.event.pull_request.title }}"
-
           # Convert comma-separated types to pipe-separated for regex
           TYPES="${{ inputs.allowed-types }}"
           TYPES_PATTERN=$(echo "$TYPES" | tr ',' '|')

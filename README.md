@@ -5,6 +5,7 @@ Centralized reusable workflows and templates for all maxrantil repositories.
 ## Purpose
 
 This special `.github` repository provides:
+
 - **Reusable Workflows**: Shared CI/CD workflows callable from any repository
 - **Workflow Templates**: Pre-configured templates that appear in GitHub's "Actions" tab
 - **Profile README**: Showcases on GitHub profile page
@@ -52,6 +53,7 @@ Comprehensive validation reports are available for the following workflows:
 7. [VALIDATION_ISSUE_27.md](docs/validation/VALIDATION_ISSUE_27.md) - Pre-commit Check (3 integration scenarios)
 
 **Additional validated workflows** (comprehensive testing completed, formal reports not published):
+
 - Shell Quality (Issue #12)
 - Python Test (Issue #13)
 - Session Handoff Check (Issue #14)
@@ -71,6 +73,7 @@ All validation work tracked in [Issue #15](https://github.com/maxrantil/.github/
 Runs Python tests with configurable Python version, dependencies, and test commands.
 
 **Usage**:
+
 ```yaml
 jobs:
   test:
@@ -85,6 +88,7 @@ jobs:
 ```
 
 **Inputs**:
+
 - `python-version`: Python version (default: `3.11`)
 - `pre-install-command`: Command before dependency install (default: `''`) - For system packages
 - `install-command`: Dependency installation command (default: `uv sync`) - Per CLAUDE.md UV requirement
@@ -92,6 +96,7 @@ jobs:
 - `working-directory`: Working directory (default: `.`)
 
 **Caching**:
+
 - Uses `astral-sh/setup-uv@v7` with built-in UV dependency caching
 - Cache automatically invalidates when `pyproject.toml` or `uv.lock` changes
 - Cache performance metrics reported in GitHub step summary
@@ -104,6 +109,7 @@ jobs:
 Runs ShellCheck and shfmt formatting validation.
 
 **Usage**:
+
 ```yaml
 jobs:
   shell-quality:
@@ -114,6 +120,7 @@ jobs:
 ```
 
 **Inputs**:
+
 - `shellcheck-severity`: ShellCheck severity level (default: `warning`)
 - `shellcheck-ignore-paths`: Paths to ignore (space-separated)
 - `shfmt-paths`: Paths to check (default: `**/*.sh`)
@@ -126,6 +133,7 @@ jobs:
 Validates commit messages follow conventional commit format.
 
 **Usage**:
+
 ```yaml
 jobs:
   commit-format:
@@ -135,6 +143,7 @@ jobs:
 ```
 
 **Inputs**:
+
 - `allowed-types`: Comma-separated commit types (default: `feat,fix,docs,style,refactor,test,chore,perf,ci,build,revert`)
 - `base-branch`: Base branch to compare (default: `master`)
 
@@ -145,6 +154,7 @@ jobs:
 Ensures session handoff documentation exists per CLAUDE.md requirements.
 
 **Usage**:
+
 ```yaml
 jobs:
   session-handoff:
@@ -154,6 +164,7 @@ jobs:
 ```
 
 **Inputs**:
+
 - `base-branch`: Base branch to compare (default: `master`)
 - `handoff-file`: Expected handoff file (default: `SESSION_HANDOVER.md`)
 - `handoff-dir`: Directory for dated files (default: `docs/implementation`)
@@ -166,6 +177,7 @@ jobs:
 Blocks AI tool and agent attribution in commit messages.
 
 **Usage**:
+
 ```yaml
 jobs:
   block-attribution:
@@ -175,6 +187,7 @@ jobs:
 ```
 
 **Inputs**:
+
 - `base-branch`: Base branch to compare (default: `master`)
 - `block-ai-tools`: Block AI tool names in Co-authored-by and Generated with (default: `true`)
 - `block-agent-mentions`: Block agent names in commit messages (default: `true`)
@@ -186,6 +199,7 @@ jobs:
 Validates PR titles follow conventional commit format.
 
 **Usage**:
+
 ```yaml
 jobs:
   pr-title:
@@ -195,6 +209,7 @@ jobs:
 ```
 
 **Inputs**:
+
 - `allowed-types`: Comma-separated commit types (default: `feat,fix,docs,style,refactor,test,chore,perf,ci,build,revert`)
 
 ### Protect Master Branch
@@ -204,6 +219,7 @@ jobs:
 Blocks direct pushes to master branch (only allows PR merges).
 
 **Usage**:
+
 ```yaml
 jobs:
   protect-master:
@@ -213,6 +229,7 @@ jobs:
 ```
 
 **Inputs**:
+
 - `protected-branch`: Branch to protect (default: `master`)
 
 **Note**: This workflow runs on `push` events, not `pull_request`. Add it to a separate workflow file or use `on: [push, pull_request]`.
@@ -224,6 +241,7 @@ jobs:
 Runs pre-commit hooks in CI to catch bypassed hooks.
 
 **Usage**:
+
 ```yaml
 jobs:
   pre-commit:
@@ -233,11 +251,13 @@ jobs:
 ```
 
 **Inputs**:
+
 - `python-version`: Python version for pre-commit (default: `3.x`)
 - `base-branch`: Base branch to compare for changed files (default: `master`)
 - `run-on-all-files`: Run on all files instead of just changed files (default: `false`)
 
 **Caching**:
+
 - Pre-commit hook environments cached at `~/.cache/pre-commit`
 - Cache key: `precommit-${{ runner.os }}-py${{ inputs.python-version }}-${{ hashFiles('.pre-commit-config.yaml') }}`
 - Cache invalidates when `.pre-commit-config.yaml` or Python version changes
@@ -252,6 +272,7 @@ jobs:
 Analyzes commit history for fixup patterns and provides cleanup guidance without modifying commits.
 
 **Usage**:
+
 ```yaml
 jobs:
   commit-quality:
@@ -263,12 +284,14 @@ jobs:
 ```
 
 **Inputs**:
+
 - `base-branch`: Base branch to compare against (default: `master`)
 - `fail-on-fixups`: Fail workflow if fixup commits detected (default: `false`)
 - `suggest-cleanup`: Post comment with cleanup suggestions (default: `true`)
 - `cleanup-score-threshold`: Minimum score to suggest cleanup: `LOW`, `MEDIUM`, `HIGH` (default: `MEDIUM`)
 
 **Behavior**:
+
 - Detects fixup patterns: `fixup`, `wip:`, `tmp:`, `oops`, `typo`, `ci `, `lint `, `pre-commit`
 - Calculates cleanup benefit score based on commit count and fixup ratio
 - Generates ready-to-run cleanup script in PR comment
@@ -276,6 +299,7 @@ jobs:
 - **Read-only**: Never modifies commits (validation only)
 
 **Cleanup Benefit Scores**:
+
 - **HIGH**: >10 commits with >3 fixups - strong cleanup benefit
 - **MEDIUM**: >1 fixup - moderate cleanup benefit
 - **LOW**: 0-1 fixups - minimal cleanup benefit
@@ -290,6 +314,7 @@ jobs:
 Scans repository for accidentally committed secrets using Gitleaks to prevent credential leaks.
 
 **Usage**:
+
 ```yaml
 jobs:
   secret-scan:
@@ -300,12 +325,14 @@ jobs:
 ```
 
 **Inputs**:
+
 - `gitleaks-version`: Gitleaks version to use (default: `latest`)
 - `config-path`: Path to custom Gitleaks config file (default: `''`)
 - `fail-on-error`: Fail workflow if secrets are detected (default: `true`)
 - `scan-path`: Path to directory to scan relative to repository root (default: `.`)
 
 **Behavior**:
+
 - Scans full git history (fetch-depth: 0) for comprehensive secret detection
 - Detects common secret patterns: API keys, tokens, passwords, private keys, etc.
 - Uses MIT-licensed `gacts/gitleaks` action (no license key required)
@@ -335,6 +362,7 @@ regexes = [
 ```
 
 **Best Practices**:
+
 - Add to all repositories with potential secrets (infrastructure, deployment configs)
 - Run on both push and pull_request events
 - Use custom config to reduce false positives
@@ -350,6 +378,7 @@ regexes = [
 Validates Terraform configurations with fmt, validate, and optional plan.
 
 **Usage**:
+
 ```yaml
 jobs:
   terraform-validate:
@@ -361,11 +390,13 @@ jobs:
 ```
 
 **Inputs**:
+
 - `terraform-version`: Terraform version to use (default: `latest`)
 - `working-directory`: Directory containing Terraform files (default: `./terraform`)
 - `run-plan`: Run terraform plan (requires credentials) (default: `false`)
 
 **Behavior**:
+
 - Checks Terraform formatting with `terraform fmt -check -recursive`
 - Initializes Terraform with `terraform init -backend=false` (no remote state for validation)
 - Validates Terraform configuration with `terraform validate`
@@ -373,12 +404,14 @@ jobs:
 - Runs on Ubuntu latest with explicit `contents: read` permission
 
 **Best Practices**:
+
 - Use `run-plan: false` for pull request validation (no credentials needed)
 - Use `run-plan: true` only if you have configured Terraform backend credentials
 - Trigger on changes to `terraform/**` paths to avoid unnecessary runs
 - Use with infrastructure repositories (vm-infra, cloud deployments)
 
 **Example with path filtering**:
+
 ```yaml
 name: Terraform Validation
 on:
@@ -401,6 +434,7 @@ jobs:
 Validates Ansible playbooks with ansible-lint, YAML validation, and syntax checking.
 
 **Usage**:
+
 ```yaml
 jobs:
   ansible-lint:
@@ -412,11 +446,13 @@ jobs:
 ```
 
 **Inputs**:
+
 - `working-directory`: Directory containing Ansible files (default: `./ansible`)
 - `ansible-lint-version`: ansible-lint version to use (default: `latest`)
 - `playbook-path`: Path to playbook file relative to working-directory (default: `playbook.yml`)
 
 **Behavior**:
+
 - **ansible-lint**: Validates Ansible best practices (naming, deprecated syntax, task complexity, privilege escalation, etc.)
 - **yamllint**: Checks YAML formatting (indentation, line length, trailing spaces, document structure) for all `.yml` and `.yaml` files
 - **Ansible syntax check**: Verifies playbook syntax with `ansible-playbook --syntax-check` (detects undefined variables, import errors, module issues)
@@ -462,6 +498,7 @@ rules:
 ```
 
 **Best Practices**:
+
 - **Path Filtering**: Trigger only on `ansible/**` changes to avoid unnecessary runs and save CI minutes
 - **Version Pinning Strategy**:
   - Use `'latest'` (default) for active development and non-critical projects to get automatic updates
@@ -472,6 +509,7 @@ rules:
 - **Incremental Adoption**: Start with warnings, gradually enforce stricter rules as codebase matures
 
 **Example with path filtering**:
+
 ```yaml
 name: Ansible Linting
 on:
@@ -513,6 +551,7 @@ Common issues and solutions:
   - Solution: Pin to specific version if using custom rules that depend on specific ansible-lint features
 
 **Related Workflows**:
+
 - [Terraform Validation](#terraform-validation) - Infrastructure as Code validation with similar three-stage approach
 - [Secret Scanning](#secret-scanning) - Detect secrets in Ansible vault files and configuration
 
@@ -527,6 +566,7 @@ Phase 2 workflows for automated issue validation, labeling, and policy enforceme
 Detects and blocks AI tool attribution and agent mentions in GitHub issues.
 
 **Usage**:
+
 ```yaml
 jobs:
   ai-attribution-check:
@@ -538,9 +578,11 @@ jobs:
 ```
 
 **Inputs**:
+
 - `fail_on_attribution`: Whether to fail the workflow when AI attribution is detected (default: `true`)
 
 **Behavior**:
+
 - Scans issue title and body for AI tool patterns (Claude, GPT, ChatGPT, Copilot, etc.)
 - Detects agent validation mentions (architecture-designer, security-validator, etc.)
 - Posts detailed policy explanation comment
@@ -556,6 +598,7 @@ jobs:
 Validates issue structure and completeness, providing feedback for improvement.
 
 **Usage**:
+
 ```yaml
 jobs:
   format-check:
@@ -568,10 +611,12 @@ jobs:
 ```
 
 **Inputs**:
+
 - `min_body_length`: Minimum required length for issue body in characters (default: `20`)
 - `fail_on_problems`: Whether to fail workflow on critical format problems (default: `true`)
 
 **Behavior**:
+
 - Checks for empty or very short descriptions
 - Detects vague titles
 - Suggests issue templates for better structure
@@ -586,6 +631,7 @@ jobs:
 Reminds about PRD/PDR documentation requirements for feature requests and enhancements.
 
 **Usage**:
+
 ```yaml
 jobs:
   prd-reminder:
@@ -598,10 +644,12 @@ jobs:
 ```
 
 **Inputs**:
+
 - `prd_location_path`: Path where PRD/PDR documents should be stored (default: `docs/implementation/`)
 - `required_for_labels`: Comma-separated list of labels that trigger reminder (default: `enhancement,feature`)
 
 **Behavior**:
+
 - Only triggers for issues with specified labels (enhancement, feature, etc.)
 - Skips if issue already mentions PRD/PDR
 - Posts comprehensive workflow reminder with:
@@ -617,6 +665,7 @@ jobs:
 Automatically applies relevant labels based on issue content analysis.
 
 **Usage**:
+
 ```yaml
 jobs:
   auto-label:
@@ -628,9 +677,11 @@ jobs:
 ```
 
 **Inputs**:
+
 - `enable_comment`: Whether to post a comment explaining applied labels (default: `true`)
 
 **Behavior**:
+
 - Analyzes issue title and body for keywords
 - Applies relevant labels:
   - `bug` - Error, crash, failure, broken
@@ -699,24 +750,28 @@ The Python Test and Pre-commit Check workflows implement automatic caching to re
 ### UV Dependency Caching (Python Test Workflow)
 
 **Implementation**:
+
 - Uses `astral-sh/setup-uv@v7` action with built-in caching enabled
 - Automatically caches UV dependencies and Python packages
 - No configuration required - works out of the box
 
 **Cache Invalidation Triggers**:
+
 - Changes to `pyproject.toml`
 - Changes to `uv.lock`
 - Python version change
 - Runner OS change
 
 **Performance Metrics**:
+
 - Cache hit rate: >80% for stable dependencies
 - First run (cache miss): Full dependency installation
 - Subsequent runs (cache hit): 50-70% faster dependency installation
 - Cache performance reported in GitHub step summary
 
 **Example output** (visible in step summary):
-```
+
+```text
 ### UV Cache Statistics
 - Cache directory: /home/runner/.cache/uv
 - Cache size: 245M
@@ -726,28 +781,33 @@ The Python Test and Pre-commit Check workflows implement automatic caching to re
 ### Pre-commit Environment Caching
 
 **Implementation**:
+
 - Explicit caching using `actions/cache@v4`
 - Cache path: `~/.cache/pre-commit`
 - Cache key includes OS, Python version, and `.pre-commit-config.yaml` hash
 
 **Cache Key Structure**:
-```
+
+```text
 precommit-${{ runner.os }}-py${{ inputs.python-version }}-${{ hashFiles('.pre-commit-config.yaml') }}
 ```
 
 **Cache Invalidation Triggers**:
+
 - Changes to `.pre-commit-config.yaml` (hook versions, configuration)
 - Python version change (e.g., `3.11` → `3.12`)
 - Runner OS change (unlikely in practice)
 
 **Performance Metrics**:
+
 - Cache hit rate: >80% for stable hook configurations
 - First run (cache miss): Full pre-commit environment setup (~2-3 minutes)
 - Subsequent runs (cache hit): ~10-15 seconds (80-90% reduction)
 - Cache performance reported in GitHub step summary
 
 **Example output** (visible in step summary):
-```
+
+```text
 ### Pre-commit Cache Statistics
 - Cache location: ~/.cache/pre-commit
 - Cache size: 180M
@@ -758,16 +818,19 @@ precommit-${{ runner.os }}-py${{ inputs.python-version }}-${{ hashFiles('.pre-co
 ### GitHub Actions Cache Behavior
 
 **Storage Limits**:
+
 - 10GB per repository
 - 7-day eviction policy for unused caches
 - Automatic cleanup of least-recently-used caches when limit reached
 
 **Cache Scope**:
+
 - Caches are branch-scoped with fallback to default branch
 - Pull requests can use caches from base branch
 - Different workflows share cache namespace
 
 **Cache Restoration**:
+
 - Automatic on every workflow run
 - Restore keys allow partial cache matches
 - Cache miss triggers full installation (expected on first run)
@@ -775,11 +838,13 @@ precommit-${{ runner.os }}-py${{ inputs.python-version }}-${{ hashFiles('.pre-co
 ### Expected Performance Improvements
 
 **Before Caching** (typical timing):
+
 - Python Test Workflow: ~3-4 minutes
 - Pre-commit Check Workflow: ~3-4 minutes
 - Total CI time: ~6-8 minutes
 
 **After Caching** (with cache hits):
+
 - Python Test Workflow: ~1-2 minutes (50-60% reduction)
 - Pre-commit Check Workflow: ~30-60 seconds (75-85% reduction)
 - Total CI time: ~2-3 minutes (60-70% reduction)
@@ -789,17 +854,20 @@ precommit-${{ runner.os }}-py${{ inputs.python-version }}-${{ hashFiles('.pre-co
 ### Verifying Cache Performance
 
 **Check Step Summary**:
+
 1. Navigate to workflow run in GitHub Actions
 2. Click on job (e.g., "Run Test Suite" or "Run Pre-commit Hooks")
 3. Scroll to bottom to view step summary
 4. Look for "UV Cache Statistics" or "Pre-commit Cache Statistics"
 
 **Verify Cache Hit**:
+
 - Look for "Cache restored from key" in cache restore step
 - Check timing of dependency installation steps (should be faster on cache hits)
 - Review cache statistics in step summary
 
 **Verify Cache Miss** (expected scenarios):
+
 - First workflow run on new branch
 - After updating `pyproject.toml`, `uv.lock`, or `.pre-commit-config.yaml`
 - After changing Python version
@@ -808,18 +876,21 @@ precommit-${{ runner.os }}-py${{ inputs.python-version }}-${{ hashFiles('.pre-co
 ### Troubleshooting Cache Issues
 
 **Cache not working (always missing)**:
+
 1. Verify cache restore step in workflow logs
 2. Check if lockfiles are committed (`uv.lock`, `.pre-commit-config.yaml`)
 3. Ensure consistent Python version across runs
 4. Check repository cache storage limit (Settings → Actions → Caches)
 
 **Manually clearing caches**:
+
 1. Go to repository Settings → Actions → Caches
 2. Find caches with prefix `precommit-` or managed by `setup-uv`
 3. Delete specific caches or all caches to force fresh installation
 4. Next workflow run will repopulate cache
 
 **Cache causing issues** (stale dependencies):
+
 1. Update `pyproject.toml` or `uv.lock` to invalidate cache
 2. Or manually delete cache (see above)
 3. Cache will rebuild with fresh dependencies
@@ -827,17 +898,20 @@ precommit-${{ runner.os }}-py${{ inputs.python-version }}-${{ hashFiles('.pre-co
 **Common cache miss scenarios**:
 
 **Expected** (cache should miss):
+
 - First run on new branch
 - After dependency file changes
 - After Python version change
 - After 7 days of inactivity
 
 **Unexpected** (investigate if occurring):
+
 - Every run on same branch with no changes
 - After unrelated code changes
 - Inconsistent cache hits/misses on identical commits
 
 **Performance regression investigation**:
+
 1. Check step summary for cache statistics
 2. Compare timing of "Install dependencies" step across runs
 3. Verify cache restore step shows "Cache restored from key" message
@@ -848,10 +922,12 @@ precommit-${{ runner.os }}-py${{ inputs.python-version }}-${{ hashFiles('.pre-co
 Caching is enabled by default and strongly recommended. However, if needed:
 
 **Disable UV caching** (not recommended):
+
 - Cannot be disabled in reusable workflow without modification
 - Fork workflow and remove `enable-cache: true` parameter
 
 **Disable pre-commit caching** (not recommended):
+
 - Cannot be disabled in reusable workflow without modification
 - Fork workflow and remove cache step
 
@@ -900,6 +976,7 @@ Centralized templates for project documentation, issues, PRs, and development gu
 ### Usage from Other Repositories
 
 **Direct URLs** (for reference in CLAUDE.md files):
+
 ```markdown
 - All templates: https://github.com/maxrantil/.github/tree/main/docs/templates
 - PRD: https://github.com/maxrantil/.github/blob/main/docs/templates/PRD-template.md
@@ -920,6 +997,7 @@ Claude: [Reads and displays PRD-template.md]
 ```
 
 **Available commands:**
+
 - `TEMPLATE PRD` → Product Requirements Document
 - `TEMPLATE PDR` → Product Design & Requirements
 - `TEMPLATE SESSION-HANDOFF` → Session handoff template
@@ -935,6 +1013,7 @@ This enables Doctor Hubert to instantly retrieve templates without navigating Gi
 ### Migrating Existing Repository
 
 **Before** (project-specific workflow):
+
 ```yaml
 # .github/workflows/ci.yml (in each repo)
 name: CI
@@ -954,6 +1033,7 @@ jobs:
 ```
 
 **After** (using reusable workflow):
+
 ```yaml
 # .github/workflows/ci.yml (in each repo)
 name: CI
@@ -968,6 +1048,7 @@ jobs:
 ```
 
 **Benefits**:
+
 - Shorter, clearer workflows
 - Updates propagate automatically
 - Consistency across all projects
@@ -976,6 +1057,7 @@ jobs:
 
 1. **Create workflow file** in your repo: `.github/workflows/ci.yml`
 2. **Reference reusable workflows**:
+
 ```yaml
 name: CI
 on:
@@ -992,11 +1074,12 @@ jobs:
   session-handoff:
     uses: maxrantil/.github/.github/workflows/session-handoff-check-reusable.yml@main
 ```
+
 3. **Customize inputs** as needed
 
 ## Repository Structure
 
-```
+```text
 .github/
 ├── .github/
 │   └── workflows/                  # Reusable workflows
@@ -1015,6 +1098,7 @@ jobs:
 │       ├── issue-format-check-reusable.yml
 │       ├── issue-prd-reminder-reusable.yml
 │       └── issue-auto-label-reusable.yml
+├── tests/                          # Workflow script tests
 ├── workflow-templates/             # Templates for GitHub UI
 │   ├── python-ci.yml
 │   ├── python-ci.properties.json
@@ -1043,6 +1127,7 @@ jobs:
 **Current approach**: Reference `@main` for automatic updates.
 
 **Pinned versions**: For stability, reference specific commits:
+
 ```yaml
 uses: maxrantil/.github/.github/workflows/python-test-reusable.yml@abc1234
 ```
@@ -1052,12 +1137,14 @@ uses: maxrantil/.github/.github/workflows/python-test-reusable.yml@abc1234
 ## Updating Workflows
 
 **To update a reusable workflow**:
+
 1. Clone this repository
 2. Make changes to workflow files
 3. Commit and push to `master`
 4. All repositories using `@main` get updates on next workflow run
 
 **Migration path for repositories**:
+
 - No changes needed if using `@main`
 - Update commit SHA if pinned to specific version
 
@@ -1071,12 +1158,14 @@ uses: maxrantil/.github/.github/workflows/python-test-reusable.yml@abc1234
 ## Relationship to project-templates
 
 **`.github`** (this repo):
+
 - Centralized reusable workflows
 - Single source of truth
 - Updates propagate automatically
 - For existing projects
 
 **[project-templates](https://github.com/maxrantil/project-templates)**:
+
 - Complete project starters
 - Copy-paste approach
 - For new projects
@@ -1096,6 +1185,14 @@ Per CLAUDE.md requirements:
 ## Testing Workflow Changes
 
 **CRITICAL**: All workflow changes MUST be tested before merging.
+
+### Workflow Script Tests
+
+```bash
+uvx --with pyyaml pytest -v tests
+```
+
+CI runs these on every PR. Never put event text such as `${{ github.event.pull_request.title }}` or `${{ github.head_ref }}` inside `run:` or `script:`, because it can be executed as code. Pass it through `env:` and read it as `"$NAME"` in shell or `process.env.NAME` in `actions/github-script`. The test rejects every expression in a script that is not listed in `SAFE_EXPRESSION` in `tests/test_event_text.py`. Add one there only if its value cannot carry event text.
 
 ### Method 1: Local Testing with act (Optional - Quick Iteration)
 
@@ -1120,6 +1217,7 @@ act -W .github/workflows/python-test-reusable.yml
 
 1. **Create test repository** or use existing project
 2. **Add workflow** that uses modified reusable workflow:
+
 ```yaml
 # .github/workflows/test-reusable.yml
 name: Test Reusable Workflow
@@ -1131,6 +1229,7 @@ jobs:
     with:
       python-version: '3.11'
 ```
+
 3. **Push to test repository** and verify workflow runs successfully
 4. **Test edge cases** with different input combinations
 5. **Verify all jobs pass** and output is as expected

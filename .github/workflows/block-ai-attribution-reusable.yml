@@ -41,7 +41,8 @@ jobs:
           git log origin/${{ inputs.base-branch }}..HEAD --format=%B > /tmp/commit_messages.txt
 
           # Use Python for advanced pattern matching with normalization
-          python3 <<'PYEOF'
+          # -I keeps Python from importing modules out of the checked-out PR
+          python3 -I - <<'PYEOF'
           import sys, re
 
           def normalize(text):
