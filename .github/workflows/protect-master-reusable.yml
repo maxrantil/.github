@@ -43,7 +43,8 @@ jobs:
             echo "❌ ERROR: Force pushes to $PROTECTED_BRANCH are not allowed!"
             echo ""
             echo "Commits may have been removed from $PROTECTED_BRANCH. The commit before this push is"
-            echo "listed under Activity on the repository page."
+            echo "listed under Activity on the repository page. If the force push was a mistake, restore"
+            echo "the branch to that commit. Re-running this job will fail again."
             exit 1
           fi
 
@@ -92,7 +93,7 @@ jobs:
           echo ""
           echo "Otherwise the commit is already on $PROTECTED_BRANCH, and this check does not undo it:"
           echo "  1. Create a branch from $PROTECTED_BRANCH"
-          echo "  2. Revert the pushed commits there with git revert"
+          echo "  2. Revert the pushed commits there with git revert (add -m 1 for a merge commit)"
           echo "  3. Merge the revert through a pull request"
-          echo "  4. Add the change again in a second pull request"
+          echo "  4. Add the change again in a second pull request, for example by reverting the revert"
           exit 1
