@@ -25,8 +25,9 @@ jobs:
       - name: Check if push is from PR merge
         env:
           GH_TOKEN: ${{ github.token }}
+          # Event text goes through env so bash never parses it as code
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
         run: |
-          COMMIT_MSG="${{ github.event.head_commit.message }}"
           FIRST_LINE=$(echo "$COMMIT_MSG" | head -n 1)
           COMMIT_SHA="${{ github.sha }}"
 
