@@ -5,7 +5,7 @@
 **Date**: 2026-12-26
 **Issue**: #49 - Verify merged PRs through the API in protect-master
 **PR**: #50 - fix(workflows): verify merged PRs through the API in protect-master
-**Branch**: fix/issue-49-verify-merged-pr (builds on PR #48)
+**Branch**: fix/issue-49-verify-merged-pr
 
 ## ✅ Completed Work
 
@@ -23,12 +23,12 @@
 
 ### Agent Validation Status
 
-First round on commit e8cc504. Findings marked for this PR were then fixed.
+Reviewed at e8cc504; security and documentation were rechecked at cf2cce2. The remaining wording findings were fixed afterwards.
 
-- [ ] security-validator: 3/5, one blocking issue (pushed PR heads passed); fixed, final result in the PR #50 description
+- [x] security-validator: 4/5, no blocking issues (first 3/5: pushed PR heads passed, fixed)
 - [x] code-quality-analyzer: 4.3/5
-- [x] test-automation-qa: 3.5/5 (API failure guard was untested, fixed)
-- [ ] documentation-knowledge-manager: 4.1/5, below the 4.5 threshold; fixes made, final result in the PR #50 description
+- [x] test-automation-qa: 3.5/5 (API failure guard was untested, fixed; not rescored)
+- [x] documentation-knowledge-manager: 4.5/5 (first 4.1/5)
 
 ### Consumer Impact
 
@@ -36,15 +36,18 @@ First round on commit e8cc504. Findings marked for this PR were then fixed.
 - **Behavior change**: pushes that passed because of their commit message, an open PR, a PR into another branch or a pushed PR head now fail, as do force pushes
 - **Migration**: merge into the protected branch through a PR on GitHub (see README)
 - **New inputs or changed defaults**: none
-- **Test repositories used**: `github-workflow-test`, at e8cc504. A squash-merged PR (#117) was accepted and a direct push with a merge-style message was rejected (runs 51990176876 and 51990149524). The rules added since then have only run locally, including read-only against real commits
+- **Test repositories used**: `github-workflow-test`, on temporary branches
+  - At e8cc504: squash merge accepted (run 51990176876), direct push with a merge-style message rejected (51990149524)
+  - At cf2cce2: merge commit accepted (51991439749), pushed PR head rejected (51991470029), force push rejected (51991488994)
+  - Not tested on GitHub: rebase merges, merge queue, and a local merge commit that is then pushed
 
 ## 🚀 Next Session Priorities
 
 **Immediate Next Steps:**
 
-1. Merge PR #48, then rebase this branch onto `master`
-2. With the owner's approval, test a pushed PR head, a force push and a merge commit in `github-workflow-test`
-3. Mark the PR ready once security and documentation have been rechecked
+1. Merge PR #50 with the owner's approval
+2. Check the next `protect-master` run in a consuming repository
+3. Grant `pull-requests: read` in `github-workflow-test/push-validation.yml`
 
 **Roadmap Context:**
 
@@ -53,14 +56,14 @@ First round on commit e8cc504. Findings marked for this PR were then fixed.
 ## 📝 Startup Prompt for Next Session
 
 ```text
-Read CLAUDE.md to understand our workflow, then finish the PR for Issue #49 (protect-master verifies merged PRs).
+Read CLAUDE.md to understand our workflow, then continue from Issue #49 (protect-master verifies merged PRs).
 
-**Immediate priority**: Merge PR #48 if still open, rebase this branch, then test in a sandbox repository (about an hour)
+**Immediate priority**: Merge PR #50 if still open, then check the next push run in a consuming repository (about 15 minutes)
 **Context**: The commit message no longer decides whether a push is allowed
 **Reference docs**: docs/implementation/SESSION-HANDOFF-49-2026-12-26.md, Issue #49
-**Ready state**: Branch pushed, tests passing
+**Ready state**: Branch pushed, tests passing, sandbox tests done
 
-**Expected scope**: Second sandbox test done, PR ready
+**Expected scope**: PR merged and confirmed in one consuming repository
 ```
 
 ## 📚 Key Reference Documents
