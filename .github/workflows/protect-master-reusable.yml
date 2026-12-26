@@ -27,6 +27,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           # Event text goes through env so bash never parses it as code
           COMMIT_MSG: ${{ github.event.head_commit.message }}
+          PROTECTED_BRANCH: ${{ inputs.protected-branch }}
         run: |
           FIRST_LINE=$(echo "$COMMIT_MSG" | head -n 1)
           COMMIT_SHA="${{ github.sha }}"
@@ -36,29 +37,35 @@ jobs:
           echo "Commit message: $FIRST_LINE"
           echo ""
 
-          # Method 1: Check commit message patterns
-          # Example: "feat: add feature (#123)" or "Merge pull request #123"
-          PR_NUMBER_PATTERN='\(#[0-9]+\)$'
-          MERGE_PATTERN='^Merge pull request'
+          # Only GitHub's record of a merged PR into this branch counts. The commit
+          # message is free text, and an associated PR may be open or target another branch.
+          # Retries cover API errors and a short delay before a new merge is listed.
+          MERGED_PRS_FILTER='[.[]
+            | select(.merged_at != null and .base.ref == env.PROTECTED_BRANCH)
+            | "#\(.number)"] | join(", ")'
 
-          if [[ "$FIRST_LINE" =~ $PR_NUMBER_PATTERN ]] || [[ "$FIRST_LINE" =~ $MERGE_PATTERN ]]; then
-            echo "✅ PR merge detected via commit message pattern"
-            echo "This commit was created through a pull request merge"
-            exit 0
-          fi
+          for ATTEMPT in 1 2 3; do
+            API_OK=true
+            MERGED_PRS=$(gh api "repos/${{ github.repository }}/commits/${COMMIT_SHA}/pulls" \
+              --jq "$MERGED_PRS_FILTER") || API_OK=false
 
-          # Method 2: Check GitHub API for PR association
-          # This handles squash merges that don't include (#PR) in message
-          echo "Checking GitHub API for PR association..."
-          PR_COUNT=$(gh api "repos/${{ github.repository }}/commits/${COMMIT_SHA}/pulls" \
-            --jq 'length' 2>/dev/null || echo "0")
+            if [[ "$API_OK" == true && -n "$MERGED_PRS" ]]; then
+              echo "✅ This commit was merged through PR $MERGED_PRS"
+              exit 0
+            fi
 
-          if [[ "$PR_COUNT" -gt 0 ]]; then
-            PR_NUMBERS=$(gh api "repos/${{ github.repository }}/commits/${COMMIT_SHA}/pulls" \
-              --jq '.[].number' 2>/dev/null | tr '\n' ',' | sed 's/,$//')
-            echo "✅ PR merge detected via GitHub API"
-            echo "This commit is associated with PR(s): #$PR_NUMBERS"
-            exit 0
+            if [[ "$ATTEMPT" -lt 3 ]]; then
+              echo "No merged PR found yet (attempt $ATTEMPT of 3), retrying..."
+              sleep 5
+            fi
+          done
+
+          if [[ "$API_OK" == false ]]; then
+            echo "❌ ERROR: Could not check for a merged PR because the GitHub API request failed"
+            echo ""
+            echo "Re-run this job. If it keeps failing, check that the calling workflow grants"
+            echo "'contents: read' and 'pull-requests: read'."
+            exit 1
           fi
 
           echo "❌ ERROR: Direct pushes to ${{ inputs.protected-branch }} are not allowed!"
