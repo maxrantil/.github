@@ -12,6 +12,22 @@ permissions:
   pull-requests: write
 
 jobs:
+  workflow-tests:
+    name: Test Workflow Scripts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install UV
+        uses: astral-sh/setup-uv@v7
+
+      - name: Run tests
+        run: uvx --with pyyaml pytest -v tests
+
   pr-title:
     name: Check PR Title
     uses: ./.github/workflows/pr-title-check-reusable.yml
