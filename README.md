@@ -216,14 +216,15 @@ jobs:
 
 **File**: `.github/workflows/protect-master-reusable.yml`
 
-Flags pushes to the protected branch that did not come from merging a PR on GitHub. The job fails for force pushes, and when GitHub lists no merged PR into that branch for the latest commit. A PR merged by pushing its own commits to the branch does not count, and the text of the commit message is not used to decide.
+Flags pushes to the protected branch that did not come from merging a PR on GitHub. The job fails for force pushes, and when GitHub lists no merged PR into that branch for the latest commit. A PR does not count if its own head commit is what was pushed to the branch, and the text of the commit message is not used to decide.
 
 This is best-effort detection. The job runs after the push and undoes nothing, so use branch protection to block pushes outright. In particular:
 
 - Only the latest commit of a push is checked.
 - A PR merged locally with a merge commit and then pushed may pass.
 - A passing job does not show that the PR was reviewed or that its checks passed.
-- `[skip ci]` in the latest commit message, or a push that edits the calling workflow, can prevent the job from running.
+- Deleting the branch and recreating it at an older merged commit may pass.
+- `[skip ci]` or a similar marker in the latest commit message, or a push that edits the calling workflow, can prevent the job from running.
 
 **Usage**:
 
@@ -233,14 +234,14 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: maxrantil/.github/.github/workflows/protect-master-reusable.yml@main
+    uses: maxrantil/.github/.github/workflows/protect-master-reusable.yml@master
     with:
       protected-branch: 'master'
 ```
 
 The calling job must grant both permissions. Without them GitHub does not start the workflow, so nothing is checked.
 
-**Migration**: Earlier versions accepted a push if its commit message looked like a merge, or if any PR contained the commit. Such pushes now fail, including promoting one branch to another by pushing directly. Merge into the protected branch through a PR on GitHub instead.
+**Migration**: Earlier versions also accepted a push because of its commit message, or because of any associated PR, even an open one or one into another branch. Such pushes now fail, including promoting one branch to another by pushing directly. Force pushes also fail. Merge into the protected branch through a PR on GitHub instead.
 
 **Inputs**:
 
