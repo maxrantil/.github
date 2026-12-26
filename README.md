@@ -77,7 +77,7 @@ Runs Python tests with configurable Python version, dependencies, and test comma
 ```yaml
 jobs:
   test:
-    uses: maxrantil/.github/.github/workflows/python-test-reusable.yml@main
+    uses: maxrantil/.github/.github/workflows/python-test-reusable.yml@master
     with:
       python-version: '3.11'
       # Uses uv by default per CLAUDE.md requirements
@@ -113,7 +113,7 @@ Runs ShellCheck and shfmt formatting validation.
 ```yaml
 jobs:
   shell-quality:
-    uses: maxrantil/.github/.github/workflows/shell-quality-reusable.yml@main
+    uses: maxrantil/.github/.github/workflows/shell-quality-reusable.yml@master
     with:
       shellcheck-severity: 'warning'
       shfmt-options: '-d -i 4 -ci -sr'
@@ -137,7 +137,7 @@ Validates commit messages follow conventional commit format.
 ```yaml
 jobs:
   commit-format:
-    uses: maxrantil/.github/.github/workflows/conventional-commit-check-reusable.yml@main
+    uses: maxrantil/.github/.github/workflows/conventional-commit-check-reusable.yml@master
     with:
       base-branch: 'master'
 ```
@@ -158,7 +158,7 @@ Ensures session handoff documentation exists per CLAUDE.md requirements.
 ```yaml
 jobs:
   session-handoff:
-    uses: maxrantil/.github/.github/workflows/session-handoff-check-reusable.yml@main
+    uses: maxrantil/.github/.github/workflows/session-handoff-check-reusable.yml@master
     with:
       base-branch: 'master'
 ```
@@ -181,7 +181,7 @@ Blocks AI tool and agent attribution in commit messages.
 ```yaml
 jobs:
   block-attribution:
-    uses: maxrantil/.github/.github/workflows/block-ai-attribution-reusable.yml@main
+    uses: maxrantil/.github/.github/workflows/block-ai-attribution-reusable.yml@master
     with:
       base-branch: 'master'
 ```
@@ -203,7 +203,7 @@ Validates PR titles follow conventional commit format.
 ```yaml
 jobs:
   pr-title:
-    uses: maxrantil/.github/.github/workflows/pr-title-check-reusable.yml@main
+    uses: maxrantil/.github/.github/workflows/pr-title-check-reusable.yml@master
     with:
       allowed-types: 'feat,fix,docs,style,refactor,test,chore'
 ```
@@ -260,7 +260,7 @@ Runs pre-commit hooks in CI to catch bypassed hooks.
 ```yaml
 jobs:
   pre-commit:
-    uses: maxrantil/.github/.github/workflows/pre-commit-check-reusable.yml@main
+    uses: maxrantil/.github/.github/workflows/pre-commit-check-reusable.yml@master
     with:
       python-version: '3.11'
 ```
@@ -291,7 +291,7 @@ Analyzes commit history for fixup patterns and provides cleanup guidance without
 ```yaml
 jobs:
   commit-quality:
-    uses: maxrantil/.github/.github/workflows/commit-quality-check-reusable.yml@main
+    uses: maxrantil/.github/.github/workflows/commit-quality-check-reusable.yml@master
     with:
       base-branch: 'master'
       fail-on-fixups: false
@@ -333,7 +333,7 @@ Scans repository for accidentally committed secrets using Gitleaks to prevent cr
 ```yaml
 jobs:
   secret-scan:
-    uses: maxrantil/.github/.github/workflows/secret-scan-reusable.yml@main
+    uses: maxrantil/.github/.github/workflows/secret-scan-reusable.yml@master
     with:
       gitleaks-version: 'latest'
       config-path: '.gitleaks.toml'
@@ -397,7 +397,7 @@ Validates Terraform configurations with fmt, validate, and optional plan.
 ```yaml
 jobs:
   terraform-validate:
-    uses: maxrantil/.github/.github/workflows/terraform-validate-reusable.yml@main
+    uses: maxrantil/.github/.github/workflows/terraform-validate-reusable.yml@master
     with:
       terraform-version: 'latest'
       working-directory: './terraform'
@@ -437,7 +437,7 @@ on:
 
 jobs:
   validate:
-    uses: maxrantil/.github/.github/workflows/terraform-validate-reusable.yml@main
+    uses: maxrantil/.github/.github/workflows/terraform-validate-reusable.yml@master
     with:
       working-directory: 'terraform'
 ```
@@ -453,7 +453,7 @@ Validates Ansible playbooks with ansible-lint, YAML validation, and syntax check
 ```yaml
 jobs:
   ansible-lint:
-    uses: maxrantil/.github/.github/workflows/ansible-lint-reusable.yml@main
+    uses: maxrantil/.github/.github/workflows/ansible-lint-reusable.yml@master
     with:
       working-directory: './ansible'
       ansible-lint-version: 'latest'
@@ -535,7 +535,7 @@ on:
 
 jobs:
   lint:
-    uses: maxrantil/.github/.github/workflows/ansible-lint-reusable.yml@main
+    uses: maxrantil/.github/.github/workflows/ansible-lint-reusable.yml@master
     with:
       working-directory: 'ansible'
       playbook-path: 'site.yml'
@@ -993,13 +993,13 @@ Centralized templates for project documentation, issues, PRs, and development gu
 **Direct URLs** (for reference in CLAUDE.md files):
 
 ```markdown
-- All templates: https://github.com/maxrantil/.github/tree/main/docs/templates
-- PRD: https://github.com/maxrantil/.github/blob/main/docs/templates/PRD-template.md
-- PDR: https://github.com/maxrantil/.github/blob/main/docs/templates/PDR-template.md
-- Session Handoff: https://github.com/maxrantil/.github/blob/main/docs/templates/session-handoff-template.md
-- Issue: https://github.com/maxrantil/.github/blob/main/docs/templates/github-issue-template.md
-- PR: https://github.com/maxrantil/.github/blob/main/docs/templates/github-pr-template.md
-- Writing Style: https://github.com/maxrantil/.github/blob/main/docs/templates/WRITING_STYLE.md
+- All templates: https://github.com/maxrantil/.github/tree/master/docs/templates
+- PRD: https://github.com/maxrantil/.github/blob/master/docs/templates/PRD-template.md
+- PDR: https://github.com/maxrantil/.github/blob/master/docs/templates/PDR-template.md
+- Session Handoff: https://github.com/maxrantil/.github/blob/master/docs/templates/session-handoff-template.md
+- Issue: https://github.com/maxrantil/.github/blob/master/docs/templates/github-issue-template.md
+- PR: https://github.com/maxrantil/.github/blob/master/docs/templates/github-pr-template.md
+- Writing Style: https://github.com/maxrantil/.github/blob/master/docs/templates/WRITING_STYLE.md
 ```
 
 ### TEMPLATE Command
@@ -1057,7 +1057,7 @@ on:
     branches: [master]
 jobs:
   test:
-    uses: maxrantil/.github/.github/workflows/python-test-reusable.yml@main
+    uses: maxrantil/.github/.github/workflows/python-test-reusable.yml@master
     with:
       python-version: '3.11'
 ```
@@ -1081,13 +1081,13 @@ on:
 
 jobs:
   test:
-    uses: maxrantil/.github/.github/workflows/python-test-reusable.yml@main
+    uses: maxrantil/.github/.github/workflows/python-test-reusable.yml@master
 
   commit-format:
-    uses: maxrantil/.github/.github/workflows/conventional-commit-check-reusable.yml@main
+    uses: maxrantil/.github/.github/workflows/conventional-commit-check-reusable.yml@master
 
   session-handoff:
-    uses: maxrantil/.github/.github/workflows/session-handoff-check-reusable.yml@main
+    uses: maxrantil/.github/.github/workflows/session-handoff-check-reusable.yml@master
 ```
 
 3. **Customize inputs** as needed
@@ -1139,7 +1139,7 @@ jobs:
 
 ## Versioning Strategy
 
-**Current approach**: Reference `@main` for automatic updates.
+**Current approach**: Reference `@master` for automatic updates.
 
 **Pinned versions**: For stability, reference specific commits:
 
@@ -1147,7 +1147,7 @@ jobs:
 uses: maxrantil/.github/.github/workflows/python-test-reusable.yml@abc1234
 ```
 
-**Recommendation**: Use `@main` to get improvements automatically. Pin to commit SHA for critical production projects.
+**Recommendation**: Use `@master` to get improvements automatically. Pin to commit SHA for critical production projects.
 
 ## Updating Workflows
 
@@ -1156,11 +1156,11 @@ uses: maxrantil/.github/.github/workflows/python-test-reusable.yml@abc1234
 1. Clone this repository
 2. Make changes to workflow files
 3. Commit and push to `master`
-4. All repositories using `@main` get updates on next workflow run
+4. All repositories using `@master` get updates on next workflow run
 
 **Migration path for repositories**:
 
-- No changes needed if using `@main`
+- No changes needed if using `@master`
 - Update commit SHA if pinned to specific version
 
 ## Projects Using These Workflows
@@ -1255,7 +1255,7 @@ jobs:
 2. Update **one** consuming repository to use new version
 3. Validate thoroughly in real-world usage
 4. Update other repositories once proven stable
-5. Update `@main` pointer after validation
+5. Merge to `master` after validation, which updates every caller that uses `@master`
 
 ### Pre-Merge Checklist
 
