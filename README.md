@@ -1192,7 +1192,7 @@ Per CLAUDE.md requirements:
 uvx --with pyyaml pytest -v tests
 ```
 
-CI runs these on every PR. Never put event text such as `${{ github.event.pull_request.title }}` or `${{ github.head_ref }}` inside `run:` or `script:`, because it is then executed as code. Pass it through `env:` and read it as `"$NAME"`. New expressions that are safe in scripts go in `SAFE_EXPRESSION` in `tests/test_event_text.py`.
+CI runs these on every PR. Never put event text such as `${{ github.event.pull_request.title }}` or `${{ github.head_ref }}` inside `run:` or `script:`, because it can be executed as code. Pass it through `env:` and read it as `"$NAME"` in shell or `process.env.NAME` in `actions/github-script`. The test rejects every expression in a script that is not listed in `SAFE_EXPRESSION` in `tests/test_event_text.py`. Add one there only if its value cannot carry event text.
 
 ### Method 1: Local Testing with act (Optional - Quick Iteration)
 
