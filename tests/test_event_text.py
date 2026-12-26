@@ -21,9 +21,21 @@ SAFE_EXPRESSION = re.compile(
 
 TITLE_STEP = "Check PR title follows conventional format"
 PUSH_STEP = "Check if push is from PR merge"
-MERGED_PR = {"number": 12, "merged_at": "2026-01-01", "base": {"ref": "master"}}
+PUSHED_SHA = "0" * 40
+MERGED_PR = {
+    "number": 12,
+    "merged_at": "2026-01-01T00:00:00Z",
+    "base": {"ref": "master", "repo": {"full_name": "example/repo"}},
+    "head": {"sha": "1" * 40},
+}
 OPEN_PR = {**MERGED_PR, "merged_at": None}
-OTHER_BASE_PR = {**MERGED_PR, "base": {"ref": "develop"}}
+OTHER_BASE_PR = {**MERGED_PR, "base": {**MERGED_PR["base"], "ref": "develop"}}
+OTHER_REPO_PR = {
+    **MERGED_PR,
+    "base": {"ref": "master", "repo": {"full_name": "upstream/repo"}},
+}
+# GitHub also marks a PR as merged when its own commit is pushed to the base branch.
+PUSHED_HEAD_PR = {**MERGED_PR, "head": {"sha": PUSHED_SHA}}
 ATTRIBUTION_STEP = "Check for AI attribution markers"
 
 PAYLOADS = [
@@ -58,7 +70,7 @@ def run_script(
 
     stubs = cwd / "bin"
     stubs.mkdir()
-    for command, body in {"gh": gh, "sleep": "exit 0"}.items():
+    for command, body in {"gh": gh, "sleep": "echo $1 >> sleep_calls"}.items():
         (stubs / command).write_text(f"#!/bin/sh\n{body}\n")
         (stubs / command).chmod(0o755)
     env = {key: render(str(value)) for key, value in step.get("env", {}).items()}
@@ -81,39 +93,41 @@ def check_title(title: str, cwd: Path) -> subprocess.CompletedProcess[str]:
     return run_script("pr-title-check-reusable.yml", TITLE_STEP, context, cwd)
 
 
-def gh_returning(*responses: list[dict] | None) -> str:
-    """Return a `gh api` stub that gives one response per call, then repeats the last.
-
-    None stands for a failed request. The caller's --jq filter runs for real.
-    """
-    cases = "\n".join(
-        f"{number}) echo '{json.dumps(response)}' | jq -r \"$filter\" ;;"
-        if response is not None
-        else f"{number}) echo 'HTTP 502' >&2; exit 1 ;;"
-        for number, response in enumerate(responses, start=1)
-    )
-    return f"""
-for arg; do [ "$previous" = --jq ] && filter=$arg; previous=$arg; done
-echo call >> gh_calls
-call=$(wc -l < gh_calls)
-[ "$call" -gt {len(responses)} ] && call={len(responses)}
-case $((call)) in
-{cases}
-esac"""
+# Answers the Nth call from response_N.json, using the caller's --jq filter ($4).
+# Without that file it fails like the real gh: error body on stdout, exit code 1.
+GH_STUB = """
+echo "$1 $2 $3" >> gh_calls
+response="response_$(grep -c '' gh_calls).json"
+if [ -f "$response" ]; then
+    jq -r "$4" "$response"
+else
+    echo '{"message":"Bad Gateway","status":"502"}'
+    echo "gh: Bad Gateway (HTTP 502)" >&2
+    exit 1
+fi
+"""
 
 
 def check_push(
-    message: str, cwd: Path, *responses: list[dict] | None
+    message: str,
+    cwd: Path,
+    responses: list[list[dict] | None] | None = None,
+    branch: str = "master",
+    forced: str = "false",
 ) -> subprocess.CompletedProcess[str]:
+    """Run the push check with one API response per attempt; None is a failed request."""
+    for number, response in enumerate(responses or [[], [], []], start=1):
+        if response is not None:
+            (cwd / f"response_{number}.json").write_text(json.dumps(response))
     context = {
+        "github.event.forced": forced,
         "github.event.head_commit.message": message,
         "github.repository": "example/repo",
-        "github.sha": "0" * 40,
+        "github.sha": PUSHED_SHA,
         "github.token": "unused",
-        "inputs.protected-branch": "master",
+        "inputs.protected-branch": branch,
     }
-    stub = gh_returning(*(responses or ([],)))
-    return run_script("protect-master-reusable.yml", PUSH_STEP, context, cwd, stub)
+    return run_script("protect-master-reusable.yml", PUSH_STEP, context, cwd, GH_STUB)
 
 
 def unsafe_expressions(script: str) -> list[str]:
@@ -178,35 +192,73 @@ def test_title_check_result(title: str, accepted: bool, tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     "message", ['feat: add `x` (#12)\n\nBody with "quotes"', "feat: no number"]
 )
-def test_push_accepted_for_merged_pr(message: str, tmp_path: Path) -> None:
-    result = check_push(message, tmp_path, [MERGED_PR])
+@pytest.mark.parametrize(
+    "pulls", [[MERGED_PR], [OPEN_PR, OTHER_BASE_PR, MERGED_PR], [MERGED_PR, OPEN_PR]]
+)
+def test_push_accepted_for_merged_pr(
+    message: str, pulls: list[dict], tmp_path: Path
+) -> None:
+    result = check_push(message, tmp_path, [pulls])
     assert result.returncode == 0, result.stdout + result.stderr
     assert "#12" in result.stdout
+    endpoint = f"repos/example/repo/commits/{PUSHED_SHA}/pulls"
+    assert (tmp_path / "gh_calls").read_text() == f"api {endpoint} --jq\n"
 
 
 @pytest.mark.parametrize(
     "message", ["feat: direct", "feat: direct (#12)", "Merge pull request #12 from a/b"]
 )
-@pytest.mark.parametrize("pulls", [[], [OPEN_PR], [OTHER_BASE_PR]])
+@pytest.mark.parametrize(
+    "pulls",
+    [[], [OPEN_PR], [OTHER_BASE_PR], [OTHER_REPO_PR], [PUSHED_HEAD_PR]],
+    ids=["none", "open", "other-base", "other-repo", "pushed-head"],
+)
 def test_push_rejected_without_merged_pr(
     message: str, pulls: list[dict], tmp_path: Path
 ) -> None:
-    result = check_push(message, tmp_path, pulls)
+    result = check_push(message, tmp_path, [pulls] * 3)
     assert result.returncode == 1, result.stdout + result.stderr
     assert "Direct pushes" in result.stdout
+    assert len((tmp_path / "gh_calls").read_text().splitlines()) == 3
+    assert (tmp_path / "sleep_calls").read_text().split() == ["5", "5"]
+
+
+@pytest.mark.parametrize(("pull", "code"), [(OTHER_BASE_PR, 0), (MERGED_PR, 1)])
+def test_push_check_uses_protected_branch(
+    pull: dict, code: int, tmp_path: Path
+) -> None:
+    result = check_push("feat: x", tmp_path, [[pull]] * 3, branch="develop")
+    assert result.returncode == code, result.stdout + result.stderr
+
+
+def test_force_push_is_rejected(tmp_path: Path) -> None:
+    result = check_push("feat: old merge", tmp_path, [[MERGED_PR]], forced="true")
+    assert result.returncode == 1
+    assert "Force pushes" in result.stdout
 
 
 @pytest.mark.parametrize("first", [[], None])
 def test_push_check_retries(first: list[dict] | None, tmp_path: Path) -> None:
-    result = check_push("feat: merged", tmp_path, first, [MERGED_PR])
+    result = check_push("feat: merged", tmp_path, [first, [MERGED_PR]])
     assert result.returncode == 0, result.stdout + result.stderr
 
 
-def test_push_check_reports_api_failure(tmp_path: Path) -> None:
-    result = check_push("feat: merged (#12)", tmp_path, None)
+@pytest.mark.parametrize("responses", [[None, None, None], [[], [], None]])
+def test_push_check_reports_api_failure(
+    responses: list[list[dict] | None], tmp_path: Path
+) -> None:
+    result = check_push("feat: merged (#12)", tmp_path, responses)
     assert result.returncode == 1
     assert "Could not check" in result.stdout
     assert "Direct pushes" not in result.stdout
+
+
+def test_push_check_has_token_and_permissions() -> None:
+    path = ROOT / ".github/workflows/protect-master-reusable.yml"
+    step = next(s for s in steps(path) if s.get("name") == PUSH_STEP)
+    assert "GH_TOKEN" in step["env"]
+    permissions = yaml.safe_load(path.read_text())["permissions"]
+    assert permissions == {"contents": "read", "pull-requests": "read"}
 
 
 def test_attribution_check_ignores_modules_in_checkout(tmp_path: Path) -> None:
