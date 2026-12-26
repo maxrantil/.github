@@ -36,19 +36,19 @@ First round on commit 835f002, no blocking code issues. Findings marked for this
 - **Affected**: every repository that calls these three workflows at `@master`, including project-templates, dotfiles, protonvpn-manager, vm-infra and github-workflow-test
 - **Breaking changes and migration**: none
 - **New inputs or changed defaults**: none
-- **Test repositories used**: none yet. The title and attribution checks ran on PR #48 itself; `protect-master` was only tested locally with a stubbed `gh`
+- **Test repositories used**: `github-workflow-test`. `protect-master` at 4fe97e3 accepted a merge-style message and rejected a direct push, both containing quotes, backticks or `$(...)` (runs 51989241119 and 51989246308; the temporary branch is deleted). The title and attribution checks ran on PR #48 itself
 
 ## 🚀 Next Session Priorities
 
 **Immediate Next Steps:**
 
-1. Test `protect-master` from a sandbox repository pinned to this branch, with `protected-branch` set to a scratch branch
-2. Mark PR #48 ready, confirm the session handoff check passes, then merge
-3. Confirm the change in one consuming repository
+1. Mark PR #48 ready if it is still a draft, confirm the session handoff check passes, then merge
+2. Confirm the change in one consuming repository
 
 **Roadmap Context:**
 
 - `protect-master` relies partly on the commit message to recognise merges; review that logic separately
+- `push-validation.yml` in `github-workflow-test` fails to start, probably because it does not grant `pull-requests: read`
 - README examples and `workflow-templates/` refer to `@main`, but the default branch is `master`
 - Further follow-ups are in `SESSION_HANDOVER.md` of `maxrantil/project-templates` (on branch `fix/issue-16-fresh-template-checks` until its PR #17 merges)
 
@@ -57,7 +57,7 @@ First round on commit 835f002, no blocking code issues. Findings marked for this
 ```text
 Read CLAUDE.md to understand our workflow, then finish PR #48 for Issue #47 (event text treated as data).
 
-**Immediate priority**: Test protect-master in a sandbox repository, then merge PR #48 (under an hour)
+**Immediate priority**: Merge PR #48 if it is still open, then confirm the change in one consuming repository (under an hour)
 **Context**: All affected workflows are fixed and covered by tests/test_event_text.py
 **Reference docs**: docs/implementation/SESSION-HANDOFF-47-2026-12-26.md, Issue #47
 **Ready state**: Branch pushed, tests passing
