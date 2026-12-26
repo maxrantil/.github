@@ -1,6 +1,7 @@
 # ABOUTME: Checks that workflows treat event text (titles, messages, branch names) as data
 # ABOUTME: Runs the affected scripts with shell syntax in that text and expects no execution
 
+import json
 import os
 import re
 import subprocess
@@ -20,6 +21,9 @@ SAFE_EXPRESSION = re.compile(
 
 TITLE_STEP = "Check PR title follows conventional format"
 PUSH_STEP = "Check if push is from PR merge"
+MERGED_PR = {"number": 12, "merged_at": "2026-01-01", "base": {"ref": "master"}}
+OPEN_PR = {**MERGED_PR, "merged_at": None}
+OTHER_BASE_PR = {**MERGED_PR, "base": {"ref": "develop"}}
 ATTRIBUTION_STEP = "Check for AI attribution markers"
 
 PAYLOADS = [
@@ -39,12 +43,12 @@ def steps(path: Path) -> list[dict]:
 
 
 def run_script(
-    workflow: str, name: str, context: dict[str, str], cwd: Path, api_result: str = "0"
+    workflow: str, name: str, context: dict[str, str], cwd: Path, gh: str = "exit 1"
 ) -> subprocess.CompletedProcess[str]:
     """Run the named step's script the way the runner does.
 
     Expressions are replaced as plain text in the script and in env values.
-    `gh` is replaced by a stub, so nothing reaches the network.
+    `gh` and `sleep` are replaced by stubs, so nothing reaches the network.
     """
     path = ROOT / ".github/workflows" / workflow
     step = next(s for s in steps(path) if s.get("name") == name)
@@ -52,12 +56,13 @@ def run_script(
     def render(text: str) -> str:
         return EXPRESSION.sub(lambda match: context[match.group(1)], text)
 
-    stub = cwd / "bin/gh"
-    stub.parent.mkdir()
-    stub.write_text(f"#!/bin/sh\necho {api_result}\n")
-    stub.chmod(0o755)
+    stubs = cwd / "bin"
+    stubs.mkdir()
+    for command, body in {"gh": gh, "sleep": "exit 0"}.items():
+        (stubs / command).write_text(f"#!/bin/sh\n{body}\n")
+        (stubs / command).chmod(0o755)
     env = {key: render(str(value)) for key, value in step.get("env", {}).items()}
-    env["PATH"] = f"{stub.parent}:{os.environ['PATH']}"
+    env["PATH"] = f"{stubs}:{os.environ['PATH']}"
     return subprocess.run(
         ["bash", "-e", "-c", render(step["run"])],
         cwd=cwd,
@@ -76,8 +81,29 @@ def check_title(title: str, cwd: Path) -> subprocess.CompletedProcess[str]:
     return run_script("pr-title-check-reusable.yml", TITLE_STEP, context, cwd)
 
 
+def gh_returning(*responses: list[dict] | None) -> str:
+    """Return a `gh api` stub that gives one response per call, then repeats the last.
+
+    None stands for a failed request. The caller's --jq filter runs for real.
+    """
+    cases = "\n".join(
+        f"{number}) echo '{json.dumps(response)}' | jq -r \"$filter\" ;;"
+        if response is not None
+        else f"{number}) echo 'HTTP 502' >&2; exit 1 ;;"
+        for number, response in enumerate(responses, start=1)
+    )
+    return f"""
+for arg; do [ "$previous" = --jq ] && filter=$arg; previous=$arg; done
+echo call >> gh_calls
+call=$(wc -l < gh_calls)
+[ "$call" -gt {len(responses)} ] && call={len(responses)}
+case $((call)) in
+{cases}
+esac"""
+
+
 def check_push(
-    message: str, cwd: Path, api_result: str = "0"
+    message: str, cwd: Path, *responses: list[dict] | None
 ) -> subprocess.CompletedProcess[str]:
     context = {
         "github.event.head_commit.message": message,
@@ -86,9 +112,8 @@ def check_push(
         "github.token": "unused",
         "inputs.protected-branch": "master",
     }
-    return run_script(
-        "protect-master-reusable.yml", PUSH_STEP, context, cwd, api_result
-    )
+    stub = gh_returning(*(responses or ([],)))
+    return run_script("protect-master-reusable.yml", PUSH_STEP, context, cwd, stub)
 
 
 def unsafe_expressions(script: str) -> list[str]:
@@ -151,23 +176,37 @@ def test_title_check_result(title: str, accepted: bool, tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    ("message", "accepted"),
-    [
-        ('feat: add `x` (#12)\n\nBody with "quotes"', True),
-        ("Merge pull request #12 from a/b", True),
-        ("feat: pushed directly", False),
-    ],
+    "message", ['feat: add `x` (#12)\n\nBody with "quotes"', "feat: no number"]
 )
-def test_push_check_result(message: str, accepted: bool, tmp_path: Path) -> None:
-    result = check_push(message, tmp_path)
-    assert (result.returncode == 0) is accepted, result.stdout + result.stderr
-    assert ("Direct pushes" in result.stdout) is not accepted
-
-
-def test_push_accepted_when_api_finds_pr(tmp_path: Path) -> None:
-    result = check_push("feat: squashed without number", tmp_path, api_result="1")
+def test_push_accepted_for_merged_pr(message: str, tmp_path: Path) -> None:
+    result = check_push(message, tmp_path, [MERGED_PR])
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "via GitHub API" in result.stdout
+    assert "#12" in result.stdout
+
+
+@pytest.mark.parametrize(
+    "message", ["feat: direct", "feat: direct (#12)", "Merge pull request #12 from a/b"]
+)
+@pytest.mark.parametrize("pulls", [[], [OPEN_PR], [OTHER_BASE_PR]])
+def test_push_rejected_without_merged_pr(
+    message: str, pulls: list[dict], tmp_path: Path
+) -> None:
+    result = check_push(message, tmp_path, pulls)
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "Direct pushes" in result.stdout
+
+
+@pytest.mark.parametrize("first", [[], None])
+def test_push_check_retries(first: list[dict] | None, tmp_path: Path) -> None:
+    result = check_push("feat: merged", tmp_path, first, [MERGED_PR])
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_push_check_reports_api_failure(tmp_path: Path) -> None:
+    result = check_push("feat: merged (#12)", tmp_path, None)
+    assert result.returncode == 1
+    assert "Could not check" in result.stdout
+    assert "Direct pushes" not in result.stdout
 
 
 def test_attribution_check_ignores_modules_in_checkout(tmp_path: Path) -> None:
