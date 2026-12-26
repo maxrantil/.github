@@ -28,8 +28,8 @@ First round on commit 835f002, no blocking code issues. Findings marked for this
 - [x] security-validator: 4/5
 - [x] code-quality-analyzer: 4.3/5
 - [x] test-automation-qa: 4/5
-- [ ] documentation-knowledge-manager: 3.8/5, then 4.4/5 on 4fe97e3 (threshold 4.5); those findings were fixed too, and the final result is in the PR #48 description
-- devops-deployment-agent: not run; the trigger and workflow changes were covered by the security and code quality reviews and the sandbox test
+- [x] documentation-knowledge-manager: 4.6/5 on 36c7098 (threshold 4.5; earlier rounds 3.8 and 4.4)
+- devops-deployment-agent: not run; the trigger change is checked by `tests/test_event_text.py`, and `protect-master` by the sandbox test
 - architecture-designer, performance-optimizer: not run, no structural or performance-sensitive change
 
 ### Consumer Impact
