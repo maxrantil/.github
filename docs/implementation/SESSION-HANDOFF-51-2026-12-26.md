@@ -4,6 +4,7 @@
 
 **Date**: 2026-12-26
 **Issue**: #51 - Examples and starter workflows point to a branch that does not exist
+**PR**: #52 - fix: point examples and starter workflows to master
 **Branch**: fix/issue-51-master-references
 
 ## ✅ Completed Work
@@ -11,7 +12,7 @@
 - README, the profile page and both starter workflows refer to `master` instead of `main`
 - The Python starter uses the default uv commands; `.[dev]` no longer exists in the Python template
 - Both starters also run when a draft PR becomes ready, because the session handoff check skips drafts
-- `tests/test_references.py` checks every reference, link and starter input against the files in this repository
+- `tests/test_references.py` checks workflow references and GitHub links in the two READMEs, and references, triggers and inputs in the starter workflows
 
 ## 🎯 Current Project State
 
@@ -21,12 +22,13 @@
 
 ### Agent Validation Status
 
-- Results are in the PR description
+- security-validator 4.5/5, code-quality-analyzer 4.5/5, test-automation-qa 3.5/5; no blocking issues, findings fixed
+- documentation-knowledge-manager: 4.3/5, below the 4.5 threshold; findings fixed, rescore needed before the PR is marked ready
 
 ### Consumer Impact
 
 - **Affected**: none. No reusable workflow changed
-- **Test repositories used**: none needed; the starters are checked against the real workflow inputs
+- **Test repositories used**: none. The starters are checked against the real workflow inputs, but were not run on GitHub
 
 ## 🚀 Next Session Priorities
 

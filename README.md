@@ -151,7 +151,7 @@ jobs:
 
 **File**: `.github/workflows/session-handoff-check-reusable.yml`
 
-Ensures session handoff documentation exists per CLAUDE.md requirements.
+Ensures session handoff documentation exists per CLAUDE.md requirements. The check skips draft PRs, so include `ready_for_review` in the caller's `pull_request` types.
 
 **Usage**:
 
@@ -1077,6 +1077,7 @@ jobs:
 name: CI
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [master]
 
 jobs:
@@ -1113,7 +1114,7 @@ jobs:
 │       ├── issue-format-check-reusable.yml
 │       ├── issue-prd-reminder-reusable.yml
 │       └── issue-auto-label-reusable.yml
-├── tests/                          # Workflow script tests
+├── tests/                          # Workflow script and reference tests
 ├── workflow-templates/             # Templates for GitHub UI
 │   ├── python-ci.yml
 │   ├── python-ci.properties.json
@@ -1208,6 +1209,8 @@ uvx --with pyyaml pytest -v tests
 ```
 
 CI runs these on every PR. Never put event text such as `${{ github.event.pull_request.title }}` or `${{ github.head_ref }}` inside `run:` or `script:`, because it can be executed as code. Pass it through `env:` and read it as `"$NAME"` in shell or `process.env.NAME` in `actions/github-script`. The test rejects every expression in a script that is not listed in `SAFE_EXPRESSION` in `tests/test_event_text.py`. Add one there only if its value cannot carry event text.
+
+`tests/test_references.py` fails if a README or starter workflow refers to a missing workflow or file, or to a branch other than `master`.
 
 ### Method 1: Local Testing with act (Optional - Quick Iteration)
 
