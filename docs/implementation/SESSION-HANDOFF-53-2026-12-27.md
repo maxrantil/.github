@@ -4,7 +4,7 @@
 
 **Date**: 2026-12-27
 **Issue**: #53 - CLAUDE.md points to a branch that does not exist
-**PR**: See the pull request linked from the issue
+**PR**: #54 - docs: point project guidelines to master
 **Branch**: docs/issue-53-claude-master-references
 
 ## ✅ Completed Work
@@ -19,15 +19,17 @@
 
 **Tests**: ✅ 108 passing locally
 **Branch**: ✅ Clean, pushed
-**CI/CD**: See the PR checks
+**CI/CD**: ✅ Passing
 
 ### Agent Validation Status
 
-- See the PR description
+- documentation-knowledge-manager 4.6/5, code-quality-analyzer 4.6/5, test-automation-qa 4.2/5; no blocking issues
 
 ### Consumer Impact
 
 - **Affected**: none. No reusable workflow changed
+- **Breaking changes, new inputs**: none
+- **Test repositories used**: none
 
 ## 🚀 Next Session Priorities
 
@@ -37,13 +39,17 @@
 2. Create a version tag; `CLAUDE.md` recommends tags, but none exist yet
 3. In `project-templates`, `Validate Templates` is not a required check because it only runs when certain paths change. Remove its path filter before requiring it
 
+**Roadmap Context:**
+
+- Old session notes, including `docs/NEXT_SESSION_STARTUP.md`, still mention `main`; they are historical and were left as they are
+
 ## 📝 Startup Prompt for Next Session
 
 ```text
 Read CLAUDE.md to understand our workflow, then continue from Issue #53 (CLAUDE.md refers to master).
 
 **Immediate priority**: Merge the PR for Issue #53 if still open (a few minutes)
-**Context**: All current documentation points to a branch that exists
+**Context**: `CLAUDE.md`, the READMEs and the starter workflows point to a branch that exists
 **Reference docs**: docs/implementation/SESSION-HANDOFF-53-2026-12-27.md, Issue #53
 **Ready state**: Branch pushed, tests passing
 
