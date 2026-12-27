@@ -9,6 +9,7 @@
 **Last Updated**: 2025-10-09
 
 **Key Documentation**:
+
 - `README.md` - Complete usage guide and API reference
 - `profile/README.md` - GitHub profile showcase
 - Individual workflow files - ABOUTME headers explain purpose
@@ -57,6 +58,7 @@
 - **NEVER include co-author or tool attribution**
 
 **Automated Commit Quality Check**:
+
 - `commit-quality-check-reusable.yml` analyzes commits automatically
 - Detects fixup patterns: `fixup`, `wip:`, `oops`, `typo`, `ci `, `lint`
 - Posts comment with ready-to-run cleanup script
@@ -87,12 +89,14 @@
 **CRITICAL: This is NON-NEGOTIABLE. Perform handoff after EACH GitHub issue - no exceptions!**
 
 **✅ ALWAYS perform handoff when:**
+
 - ✅ **Any GitHub issue closed/completed** (regardless of size) ← **PRIMARY TRIGGER**
 - ✅ **Any PR merged to master**
 - ✅ **Work session ending** (even if work incomplete)
 - ✅ **Major documentation created** (new workflow, breaking changes)
 
 **Quick Handoff Checklist:**
+
 1. ✅ Issue work completed (workflow changes tested)
 2. ✅ Draft PR created and pushed to GitHub
 3. ✅ Workflows tested in sandbox repository
@@ -100,7 +104,7 @@
 5. ✅ 5-10 line startup prompt generated for next session
 6. ✅ Clean working directory (no uncommitted changes)
 
-**📋 See Section 5 for complete Session Handoff Protocol**
+📋 **See Section 5 for complete Session Handoff Protocol**
 
 ---
 
@@ -114,6 +118,7 @@
 4. **NEVER** merge workflow changes without testing in real repository
 
 **Testing Methods:**
+
 - Local testing with `act` (nektos/act)
 - Test repository on GitHub
 - Validate in existing projects before release
@@ -140,6 +145,7 @@
 All relevant agents must validate final implementation before marking work complete.
 
 **Critical for .github repository:**
+
 - **architecture-designer**: Ensure workflows are composable and maintainable
 - **documentation-knowledge-manager**: Update README and examples
 - **devops-deployment-agent**: Validate CI/CD patterns and best practices
@@ -177,7 +183,7 @@ All relevant agents must validate final implementation before marking work compl
 
 ### Documentation Standards
 
-```
+```text
 .github/
 ├── README.md                       # Complete usage guide
 ├── CLAUDE.md                       # This file
@@ -200,12 +206,13 @@ All relevant agents must validate final implementation before marking work compl
 ### README.md Requirements (Living Document)
 
 Must include and keep updated:
+
 - Purpose and benefits of centralized workflows
 - Complete API documentation for all reusable workflows
 - Usage examples for each workflow
 - Migration guides for breaking changes
 - Troubleshooting section
-- Version strategy (tags, @main, pinned commits)
+- Version strategy (tags, @master, pinned commits)
 
 **Update after**: New workflows, breaking changes, input parameter changes
 
@@ -222,7 +229,7 @@ Must include and keep updated:
 3. ✅ **Work session ending** (even if work incomplete)
 4. ✅ **Major workflow created or modified**
 
-**🎯 Golden Rule: If you're asking yourself "Should I do handoff?" → The answer is YES**
+**🎯 Golden Rule:** If you're asking yourself "Should I do handoff?" → **The answer is YES**
 
 ---
 
@@ -264,6 +271,7 @@ Follow CLAUDE.md Section 5 template from parent guidelines.
 @~/.claude/docs/using-uv.md
 
 **GitHub Actions Documentation**:
+
 - [Reusing workflows](https://docs.github.com/en/actions/using-workflows/reusing-workflows)
 - [Creating workflow templates](https://docs.github.com/en/actions/using-workflows/creating-starter-workflows-for-your-organization)
 - [Special .github repository](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file)
@@ -291,6 +299,7 @@ Follow CLAUDE.md Section 5 template from parent guidelines.
 When Doctor Hubert says **"TEMPLATE [name]"**, immediately fetch and display the requested template.
 
 **Available Templates:**
+
 - `TEMPLATE PRD` → Product Requirements Document template
 - `TEMPLATE PDR` → Product Design & Requirements template
 - `TEMPLATE SESSION-HANDOFF` → Session handoff template
@@ -300,19 +309,21 @@ When Doctor Hubert says **"TEMPLATE [name]"**, immediately fetch and display the
 - `TEMPLATE WRITING` → Anti-AI writing style guidelines
 
 **Example:**
-```
+
+```text
 Doctor Hubert: "TEMPLATE PRD"
 Claude: [Reads and displays /home/mqx/workspace/.github/docs/templates/PRD-template.md]
 ```
 
 **Template URLs** (for reference in other repos):
-- All templates: https://github.com/maxrantil/.github/tree/main/docs/templates
-- PRD: https://github.com/maxrantil/.github/blob/main/docs/templates/PRD-template.md
-- PDR: https://github.com/maxrantil/.github/blob/main/docs/templates/PDR-template.md
-- Session Handoff: https://github.com/maxrantil/.github/blob/main/docs/templates/session-handoff-template.md
-- Issue: https://github.com/maxrantil/.github/blob/main/docs/templates/github-issue-template.md
-- PR: https://github.com/maxrantil/.github/blob/main/docs/templates/github-pr-template.md
-- Writing Style: https://github.com/maxrantil/.github/blob/main/docs/templates/WRITING_STYLE.md
+
+- All templates: <https://github.com/maxrantil/.github/tree/master/docs/templates>
+- PRD: <https://github.com/maxrantil/.github/blob/master/docs/templates/PRD-template.md>
+- PDR: <https://github.com/maxrantil/.github/blob/master/docs/templates/PDR-template.md>
+- Session Handoff: <https://github.com/maxrantil/.github/blob/master/docs/templates/session-handoff-template.md>
+- Issue: <https://github.com/maxrantil/.github/blob/master/docs/templates/github-issue-template.md>
+- PR: <https://github.com/maxrantil/.github/blob/master/docs/templates/github-pr-template.md>
+- Writing Style: <https://github.com/maxrantil/.github/blob/master/docs/templates/WRITING_STYLE.md>
 
 ---
 
@@ -333,6 +344,7 @@ Claude: [Reads and displays /home/mqx/workspace/.github/docs/templates/PRD-templ
 5. **Testing Required**: All workflow changes must be tested in real repository
 
 **Consuming Repositories:**
+
 - protonvpn-manager (13 workflows → can reduce to 3-4)
 - vm-infra
 - dotfiles
@@ -341,6 +353,7 @@ Claude: [Reads and displays /home/mqx/workspace/.github/docs/templates/PRD-templ
 **Workflow Testing Strategy:**
 
 1. **Local Testing** (optional, for quick iteration):
+
    ```bash
    # Install act (nektos/act)
    act -l  # List workflows
@@ -410,18 +423,21 @@ Every workflow template MUST have:
 
 ### Current Strategy
 
-**@main** (default): Latest version, auto-updates
+**@master** (default): Latest version, auto-updates
+
 - Use for: Active development, non-critical projects
 - Risk: Breaking changes propagate immediately
 - Benefit: Always get latest improvements
 
 **Tagged Versions** (recommended for production):
+
 - Use for: Production systems, stable projects
 - Format: `@v1`, `@v1.2.3` (semantic versioning)
 - Risk: Must manually update
 - Benefit: Predictable, controlled updates
 
 **Commit SHAs** (for absolute stability):
+
 - Use for: Critical systems, compliance requirements
 - Format: `@abc1234567890`
 - Risk: No updates without explicit change
