@@ -1,5 +1,5 @@
 # ABOUTME: Checks that documented references to this repository's workflows and files work
-# ABOUTME: Covers the README, the profile page and the starter workflows
+# ABOUTME: Covers the README, the profile page, CLAUDE.md and the starter workflows
 
 import re
 from pathlib import Path
@@ -10,11 +10,11 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 WORKFLOWS = ROOT / ".github" / "workflows"
 README = ROOT / "README.md"
-DOCS = [README, ROOT / "profile" / "README.md"]
+DOCS = [README, ROOT / "profile" / "README.md", ROOT / "CLAUDE.md"]
 STARTERS = sorted((ROOT / "workflow-templates").glob("*.yml"))
 USES = re.compile(r"uses:\s*(maxrantil/\.github/\S+)")
 WORKFLOW = re.compile(r"maxrantil/\.github/\.github/workflows/([\w-]+\.yml)@(\S+)")
-LINK = re.compile(r"github\.com/maxrantil/\.github/(?:blob|tree)/([^/]+)/([^)\s#]+)")
+LINK = re.compile(r"github\.com/maxrantil/\.github/(?:blob|tree)/([^/]+)/([^)\s#>]+)")
 RELATIVE_LINK = re.compile(r"\]\((?!https?:|mailto:|#)([^)#\s]+)")
 YAML_BLOCK = re.compile(r"^```yaml\n(.*?)^```", re.MULTILINE | re.DOTALL)
 # Refs the README uses to show pinning and testing a branch
