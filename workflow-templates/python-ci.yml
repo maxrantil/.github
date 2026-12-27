@@ -3,27 +3,31 @@ name: Python CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches:
       - master
       - main
 
+permissions:
+  contents: read
+
 jobs:
   # Run Python tests using reusable workflow
   test:
-    uses: maxrantil/.github/.github/workflows/python-test-reusable.yml@main
+    uses: maxrantil/.github/.github/workflows/python-test-reusable.yml@master
     with:
       python-version: '3.11'  # Customize as needed
-      install-command: 'pip install -e ".[dev]"'
-      test-command: 'pytest --cov --cov-report=term-missing'
+      # Installs with 'uv sync' and runs 'uv run pytest --cov' by default
+      # If dev tools are an extra: install-command: 'uv sync --extra dev'
 
   # Check conventional commit format
   commit-format:
-    uses: maxrantil/.github/.github/workflows/conventional-commit-check-reusable.yml@main
+    uses: maxrantil/.github/.github/workflows/conventional-commit-check-reusable.yml@master
     with:
       base-branch: 'master'  # Change to 'main' if needed
 
   # Verify session handoff documentation
   session-handoff:
-    uses: maxrantil/.github/.github/workflows/session-handoff-check-reusable.yml@main
+    uses: maxrantil/.github/.github/workflows/session-handoff-check-reusable.yml@master
     with:
       base-branch: 'master'  # Change to 'main' if needed
