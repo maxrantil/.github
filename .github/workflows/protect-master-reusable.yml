@@ -51,8 +51,8 @@ jobs:
           fi
 
           # A new repository starts with a push: there is no branch to open a PR against yet.
-          # GitHub does not allow deleting the default branch, so this does not cover
-          # deleting an existing one and pushing it again.
+          # An existing default branch can only be deleted after choosing another default,
+          # and pushing it again then does not create the default branch.
           if [[ "$CREATED" == true && "$PROTECTED_BRANCH" == "$DEFAULT_BRANCH" ]]; then
             echo "✅ This is the first push: it created the default branch $PROTECTED_BRANCH"
             exit 0

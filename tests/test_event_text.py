@@ -115,6 +115,7 @@ def check_push(
     branch: str = "master",
     forced: str = "false",
     created: str = "false",
+    default_branch: str = "master",
 ) -> subprocess.CompletedProcess[str]:
     """Run the push check with one API response per attempt; None is a failed request."""
     for number, response in enumerate(responses or [[], [], []], start=1):
@@ -124,7 +125,7 @@ def check_push(
         "github.event.created": created,
         "github.event.forced": forced,
         "github.event.head_commit.message": message,
-        "github.event.repository.default_branch": "master",
+        "github.event.repository.default_branch": default_branch,
         "github.repository": "example/repo",
         "github.sha": PUSHED_SHA,
         "github.token": "unused",
@@ -240,8 +241,15 @@ def test_force_push_is_rejected(tmp_path: Path) -> None:
     assert "Force pushes" in result.stdout
 
 
-def test_first_push_to_new_repository_is_accepted(tmp_path: Path) -> None:
-    result = check_push("chore: initial commit", tmp_path, created="true")
+@pytest.mark.parametrize("branch", ["master", "trunk"])
+def test_first_push_to_new_repository_is_accepted(branch: str, tmp_path: Path) -> None:
+    result = check_push(
+        "chore: initial commit",
+        tmp_path,
+        branch=branch,
+        created="true",
+        default_branch=branch,
+    )
     assert result.returncode == 0, result.stdout + result.stderr
     assert "first push" in result.stdout
     assert not (tmp_path / "gh_calls").exists()

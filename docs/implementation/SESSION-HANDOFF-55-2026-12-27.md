@@ -10,32 +10,32 @@
 ## ✅ Completed Work
 
 - `protect-master-reusable.yml` passes when the push created the repository's default branch. Force pushes, later direct pushes and the creation of another protected branch are handled as before
-- Three new cases are tested in `tests/test_event_text.py`; the README describes the new rule
+- The new cases are tested in `tests/test_event_text.py`; the README describes the new rule
 - PR #54 (issue #53) was merged
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ 111 passing locally
+**Tests**: ✅ 112 passing locally. Not yet tried on GitHub
 **Branch**: ✅ Clean, pushed
 **CI/CD**: ✅ Passing on `master`
 
 ### Agent Validation Status
 
-- security-validator: pending
-- code-quality-analyzer: pending
+- security-validator: 4.5/5
+- code-quality-analyzer: 4.4/5 for code; 3.5/5 for tests and 4.2/5 for documentation, to be scored again after a trial on a real first push
 
 ### Consumer Impact
 
 - **Affected**: every repository that calls `protect-master-reusable.yml@master`, as soon as this is merged. Only the first push to a new repository behaves differently
 - **Breaking changes, new inputs**: none
-- **Test repositories used**: `protection-script-test-python` and `protection-script-test-rust`, where the failure was seen
+- **Test repositories used**: none yet. The failure was seen in `protection-script-test-python` and `protection-script-test-rust`
 
 ## 🚀 Next Session Priorities
 
 **Immediate Next Steps:**
 
-1. Merge PR #56 with the owner's approval
-2. Re-run all jobs of the failed `Protect Master Branch` run in one of the two test repositories. A full re-run keeps the original push event and uses the merged workflow, so it should pass. Then delete both repositories
+1. Try the branch on a real first push, which `CLAUDE.md` requires before a merge, then merge PR #56 with the owner's approval
+2. Re-run all jobs of the failed `Protect Master Branch` run in one of the two test repositories. A full re-run keeps the original push event and uses the merged workflow, so it should pass. Then ask the owner to delete both repositories
 3. Create a version tag; `CLAUDE.md` recommends tags, but none exist yet
 
 ## 📝 Startup Prompt for Next Session
