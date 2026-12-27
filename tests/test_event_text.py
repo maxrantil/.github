@@ -114,14 +114,18 @@ def check_push(
     responses: list[list[dict] | None] | None = None,
     branch: str = "master",
     forced: str = "false",
+    created: str = "false",
+    default_branch: str = "master",
 ) -> subprocess.CompletedProcess[str]:
     """Run the push check with one API response per attempt; None is a failed request."""
     for number, response in enumerate(responses or [[], [], []], start=1):
         if response is not None:
             (cwd / f"response_{number}.json").write_text(json.dumps(response))
     context = {
+        "github.event.created": created,
         "github.event.forced": forced,
         "github.event.head_commit.message": message,
+        "github.event.repository.default_branch": default_branch,
         "github.repository": "example/repo",
         "github.sha": PUSHED_SHA,
         "github.token": "unused",
@@ -233,6 +237,32 @@ def test_push_check_uses_protected_branch(
 
 def test_force_push_is_rejected(tmp_path: Path) -> None:
     result = check_push("feat: old merge", tmp_path, [[MERGED_PR]], forced="true")
+    assert result.returncode == 1
+    assert "Force pushes" in result.stdout
+
+
+@pytest.mark.parametrize("branch", ["master", "trunk"])
+def test_first_push_to_new_repository_is_accepted(branch: str, tmp_path: Path) -> None:
+    result = check_push(
+        "chore: initial commit",
+        tmp_path,
+        branch=branch,
+        created="true",
+        default_branch=branch,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "first push" in result.stdout
+    assert not (tmp_path / "gh_calls").exists()
+
+
+def test_creating_another_protected_branch_is_checked(tmp_path: Path) -> None:
+    result = check_push("feat: x", tmp_path, branch="develop", created="true")
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "Direct pushes" in result.stdout
+
+
+def test_force_push_is_rejected_before_first_push_is_accepted(tmp_path: Path) -> None:
+    result = check_push("feat: x", tmp_path, forced="true", created="true")
     assert result.returncode == 1
     assert "Force pushes" in result.stdout
 

@@ -216,7 +216,7 @@ jobs:
 
 **File**: `.github/workflows/protect-master-reusable.yml`
 
-Flags pushes to the protected branch that did not come from merging a PR on GitHub. The job fails for force pushes, and when GitHub lists no merged PR into that branch for the latest commit. A PR does not count if its own head commit is what was pushed to the branch, and the text of the commit message is not used to decide.
+Flags pushes to the protected branch that did not come from merging a PR on GitHub. The job fails for force pushes, and when GitHub lists no merged PR into that branch for the latest commit. A PR does not count if its own head commit is what was pushed to the branch, and the text of the commit message is not used to decide. The push that creates the repository's default branch passes, because a new repository has no branch to open a PR against. Nothing in that push is checked, including any history it brings along.
 
 This is best-effort detection. The job runs after the push and undoes nothing, so use branch protection to block pushes outright. In particular:
 
