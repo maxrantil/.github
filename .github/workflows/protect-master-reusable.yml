@@ -31,6 +31,8 @@ jobs:
           COMMIT_SHA: ${{ github.sha }}
           REPOSITORY: ${{ github.repository }}
           FORCED: ${{ github.event.forced }}
+          CREATED: ${{ github.event.created }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           FIRST_LINE=$(echo "$COMMIT_MSG" | head -n 1)
 
@@ -46,6 +48,14 @@ jobs:
             echo "listed under Activity on the repository page. If the force push was a mistake, restore"
             echo "the branch to that commit. Re-running this job will fail again."
             exit 1
+          fi
+
+          # A new repository starts with a push: there is no branch to open a PR against yet.
+          # GitHub does not allow deleting the default branch, so this does not cover
+          # deleting an existing one and pushing it again.
+          if [[ "$CREATED" == true && "$PROTECTED_BRANCH" == "$DEFAULT_BRANCH" ]]; then
+            echo "✅ This is the first push: it created the default branch $PROTECTED_BRANCH"
+            exit 0
           fi
 
           # Only GitHub's record of a merged PR into this branch counts. The commit
