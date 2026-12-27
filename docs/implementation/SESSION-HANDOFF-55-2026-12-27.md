@@ -23,7 +23,7 @@
 ### Agent Validation Status
 
 - security-validator: 4.5/5
-- code-quality-analyzer: 4.4/5 for code; 3.5/5 for tests and 4.2/5 for documentation, to be scored again after a trial on a real first push
+- code-quality-analyzer: 4.6/5 for code, 4.5/5 for tests, 4.6/5 for documentation (tests first scored 3.5 and documentation 4.2, before the trial)
 
 ### Consumer Impact
 
