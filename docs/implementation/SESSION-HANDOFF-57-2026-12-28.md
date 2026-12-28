@@ -21,8 +21,10 @@
 
 ### Agent Validation Status
 
-- security-validator: pending
-- code-quality-analyzer: pending
+- security-validator: 4.5/5
+- code-quality-analyzer: 4.6/5 for code, 4.3/5 for tests, 4.5/5 for documentation
+- Other agents were not run: the change replaces one version and adds a checksum
+- The shfmt version is deliberately not an input, although `CLAUDE.md` asks for parameters instead of fixed versions: callers could then drift from the version the Shell template tests with
 
 ### Consumer Impact
 
