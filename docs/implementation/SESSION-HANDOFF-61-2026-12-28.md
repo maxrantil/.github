@@ -21,9 +21,9 @@
 
 ### Agent Validation Status
 
-- security-validator: pending
-- code-quality-analyzer: pending
-- Other agents were not run: only the versions of four actions change
+- security-validator: 4.5/5, before `setup-terraform` was pinned
+- code-quality-analyzer: 4.7/5 for code, 4.2/5 for tests, 4.5/5 for documentation
+- architecture-designer, test-automation-qa and documentation-knowledge-manager were not run, although `CLAUDE.md` lists them for changes like this: only the versions of four actions change, and code-quality-analyzer reviewed the tests and documentation
 
 ### Consumer Impact
 
@@ -39,7 +39,7 @@
 **Immediate Next Steps:**
 
 1. Merge PR #62 with the owner's approval
-2. Open an issue in `github-workflow-test` afterwards, to see the four issue workflows run from a real event
+2. Open an issue in `github-workflow-test` afterwards, to see the four issue workflows run from a real event. The trial ran both scripts of the PRD reminder without checking that the first decides whether the second runs
 3. Consider an exact Terraform version instead of `latest`, the default of `terraform-validate-reusable.yml` and the value that `vm-infra` passes. The newest release on 2026-12-28 was 1.17.3 from 2026-12-02, before the incident
 4. Create a version tag; `CLAUDE.md` recommends tags, but none exist yet
 
@@ -48,7 +48,7 @@
 ```text
 Read CLAUDE.md to understand our workflow, then continue from Issue #61 (actions that target Node.js 20).
 
-**Immediate priority**: Merge PR #62 if still open, then open an issue in github-workflow-test to see the issue workflows run (about 15 minutes)
+**Immediate priority**: Merge PR #62 with the owner's approval if still open, then open an issue in github-workflow-test to see the issue workflows run (about 15 minutes)
 **Context**: Every workflow here now uses actions that run on Node.js 24
 **Reference docs**: docs/implementation/SESSION-HANDOFF-61-2026-12-28.md, Issue #61
 **Ready state**: Branch pushed, tests passing
