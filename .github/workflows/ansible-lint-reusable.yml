@@ -57,6 +57,15 @@ jobs:
       - name: Install yamllint with UV
         run: uv tool install yamllint
 
+      - name: Install Ansible collections
+        run: |
+          if [ -f requirements.yml ]; then
+            uvx --from ansible-core ansible-galaxy collection install -r requirements.yml
+          else
+            echo "No requirements.yml, so no collections to install"
+          fi
+        working-directory: ${{ inputs.working-directory }}
+
       - name: Run ansible-lint
         run: ansible-lint ${{ inputs.playbook-path }}
         working-directory: ${{ inputs.working-directory }}
@@ -88,6 +97,15 @@ jobs:
 
       - name: Install Ansible with UV
         run: uv tool install ansible-core
+
+      - name: Install Ansible collections
+        run: |
+          if [ -f requirements.yml ]; then
+            uvx --from ansible-core ansible-galaxy collection install -r requirements.yml
+          else
+            echo "No requirements.yml, so no collections to install"
+          fi
+        working-directory: ${{ inputs.working-directory }}
 
       - name: Ansible Syntax Check
         run: ansible-playbook --syntax-check ${{ inputs.playbook-path }}
