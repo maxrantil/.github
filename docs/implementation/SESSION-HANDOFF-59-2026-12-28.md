@@ -21,7 +21,7 @@
 ### Agent Validation Status
 
 - security-validator: 4.5/5
-- code-quality-analyzer: 4.9/5 for code, 4.6/5 for tests, 3.8/5 for documentation, to be scored again after the list of affected repositories was corrected
+- code-quality-analyzer: 4.9/5 for code, 4.6/5 for tests, 4.7/5 for documentation (first 3.8/5)
 - Other agents were not run: only the version of one action changes
 
 ### Consumer Impact
