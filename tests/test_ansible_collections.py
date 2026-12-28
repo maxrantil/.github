@@ -49,7 +49,10 @@ def test_listed_collections_are_installed(job: str, tmp_path: Path) -> None:
     (tmp_path / "requirements.yml").write_text("collections: [ansible.posix]\n")
     code, call = run_step(job, tmp_path)
     assert code == 0
-    assert "ansible-galaxy collection install -r requirements.yml" in call
+    assert call.split() == [
+        *("--from", "ansible-core", "ansible-galaxy"),
+        *("collection", "install", "-r", "requirements.yml"),
+    ]
 
 
 @pytest.mark.parametrize("job", CHECKS)

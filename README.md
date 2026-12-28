@@ -476,7 +476,7 @@ jobs:
 
 **Collections**:
 
-List the collections that the playbook needs in `requirements.yml` in the working directory. Both jobs install them first; without the file, only the modules of ansible-core are available.
+List the collections that the playbook needs in `requirements.yml` in the working directory. Both jobs install them first; without the file, this step installs nothing.
 
 ```yaml
 # requirements.yml
@@ -485,8 +485,8 @@ collections:
     version: 2.2.2
 ```
 
-- Pin an exact version of every collection, so that a new release cannot change the result of a check
-- Roles in the file are not installed. The old format, a list without the `collections` key, stops the job with an error
+- Pin an exact version of every collection, and of the collections it depends on, so that a new release does not change the result unnoticed. ansible-core itself is not pinned
+- This step does not install roles, so the syntax check fails for a playbook that needs a role from the file. The old format, a list without the `collections` key, stops the job with an error
 - The file decides which third-party code is downloaded and loaded. Review changes to it like code, and call this workflow from `pull_request`, not from `pull_request_target`
 
 **Custom Configuration**:

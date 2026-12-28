@@ -22,14 +22,15 @@
 
 ### Agent Validation Status
 
-- security-validator: pending
-- code-quality-analyzer: pending
+- security-validator: 4.3/5
+- code-quality-analyzer: 4.4/5 for code, 4.2/5 for tests, 4.2/5 for documentation, to be scored again after the README was corrected
+- architecture-designer, devops-deployment-agent, test-automation-qa and documentation-knowledge-manager were not run, although `CLAUDE.md` lists them: the change is one step in one workflow, and code-quality-analyzer reviewed the tests and documentation
 
 ### Consumer Impact
 
-- **Affected**: `vm-infra` is the only repository that calls this workflow. Nothing changes there until it has `ansible/requirements.yml`; its call also needs `@master` instead of `@main` (PR #141 there)
+- **Affected**: `vm-infra` is the only repository that calls this workflow, according to a search of the workflows in all 63 repositories on 2026-12-28. Nothing changes there until it has `ansible/requirements.yml`; its call also needs `@master` instead of `@main` (PR #141 there, merged)
 - **Breaking changes, new inputs**: none. A project that already has `requirements.yml` gets its collections installed, and the job fails if that is not possible, for example when Ansible Galaxy is down
-- **Test repositories used**: `github-workflow-test`, from a branch that has been deleted ([run 52328596763](https://github.com/maxrantil/github-workflow-test/actions/runs/52328596763)). A playbook with a listed collection and one that needs none passed. A playbook whose collection is not listed failed as intended, so the run as a whole is marked as failed. The collection came from GitHub, because Ansible Galaxy was down
+- **Test repositories used**: `github-workflow-test`, from a branch that has been deleted ([run 52328596763](https://github.com/maxrantil/github-workflow-test/actions/runs/52328596763)). A playbook with a listed collection and one that needs none passed. A playbook whose collection is not listed failed as intended, so the run as a whole is marked as failed. The collection came from GitHub, because Ansible Galaxy was down, so an installation by name from Galaxy has not been tried yet
 
 ## 🚀 Next Session Priorities
 
