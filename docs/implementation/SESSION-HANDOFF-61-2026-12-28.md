@@ -10,6 +10,7 @@
 ## ✅ Completed Work
 
 - `actions/github-script` v7 to v9 (7 uses), `actions/setup-python` v5 to v7 (4), `actions/cache` v4 to v6 (1) and `hashicorp/setup-terraform` v3 to v4 (1), in ten reusable workflows
+- `setup-terraform` is pinned to the commit of v4.0.1 from May 2026, because attackers reached HashiCorp's build system in December 2026 (HashiCorp bulletin HCSEC-2026-64). No report found says that the action was changed. The trial used the same commit
 - PR #60 (issue #59) was merged: `actions/checkout` v7
 
 ## 🎯 Current Project State
@@ -39,7 +40,8 @@
 
 1. Merge PR #62 with the owner's approval
 2. Open an issue in `github-workflow-test` afterwards, to see the four issue workflows run from a real event
-3. Create a version tag; `CLAUDE.md` recommends tags, but none exist yet
+3. Consider an exact Terraform version instead of `latest`, the default of `terraform-validate-reusable.yml` and the value that `vm-infra` passes. The newest release on 2026-12-28 was 1.17.3 from 2026-12-02, before the incident
+4. Create a version tag; `CLAUDE.md` recommends tags, but none exist yet
 
 ## 📝 Startup Prompt for Next Session
 
