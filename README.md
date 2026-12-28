@@ -797,7 +797,7 @@ The Python Test and Pre-commit Check workflows implement automatic caching to re
 
 **Implementation**:
 
-- Explicit caching using `actions/cache@v4`
+- Explicit caching using `actions/cache@v6`
 - Cache path: `~/.cache/pre-commit`
 - Cache key includes OS, Python version, and `.pre-commit-config.yaml` hash
 
