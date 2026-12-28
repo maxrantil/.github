@@ -106,7 +106,7 @@ jobs:
 
 **File**: `.github/workflows/shell-quality-reusable.yml`
 
-Runs ShellCheck and shfmt formatting validation.
+Runs ShellCheck and shfmt 3.15.0 formatting validation.
 
 **Usage**:
 
