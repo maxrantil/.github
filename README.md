@@ -482,8 +482,12 @@ List the collections that the playbook needs in `requirements.yml` in the workin
 # requirements.yml
 collections:
   - name: ansible.posix
-    version: 2.1.0
+    version: 2.2.2
 ```
+
+- Pin an exact version of every collection, so that a new release cannot change the result of a check
+- Roles in the file are not installed. The old format, a list without the `collections` key, stops the job with an error
+- The file decides which third-party code is downloaded and loaded. Review changes to it like code, and call this workflow from `pull_request`, not from `pull_request_target`
 
 **Custom Configuration**:
 
