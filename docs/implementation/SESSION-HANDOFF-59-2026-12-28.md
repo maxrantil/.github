@@ -20,12 +20,14 @@
 
 ### Agent Validation Status
 
-- security-validator: pending
-- code-quality-analyzer: pending
+- security-validator: 4.5/5
+- code-quality-analyzer: 4.9/5 for code, 4.6/5 for tests, 3.8/5 for documentation, to be scored again after the list of affected repositories was corrected
+- Other agents were not run: only the version of one action changes
 
 ### Consumer Impact
 
-- **Affected**: every repository that calls one of the ten workflows, as soon as this is merged. On 2026-12-28 these were `project-templates`, `protonvpn-manager`, `textile-showcase`, `vm-infra`, `dotfiles`, `henriksberg`, `ppm-trading-bot` and `github-workflow-test`, counting every repository that calls any workflow here
+- **Affected**: every repository that calls one of the ten workflows at `@master`, as soon as this is merged. On 2026-12-28 these were `project-templates`, `protonvpn-manager`, `vm-infra`, `dotfiles`, `henriksberg`, `ppm-trading-bot` and `github-workflow-test`
+- **Not affected**: `textile-showcase` pins all its calls to commit `0075ab5` and keeps checkout v4 until that pin is updated. `ansible-validation.yml` in `vm-infra` calls `ansible-lint-reusable.yml@main`, a branch that does not exist here. Its last four runs failed; it needs `@master`
 - **Breaking changes, new inputs**: none for these callers. v7 refuses to check out pull requests from forks in `pull_request_target` and `workflow_run` workflows, and needs runner 2.327.1 or later. No caller uses those triggers or its own runners
 - **Test repositories used**: `github-workflow-test`, with two pull requests that are closed and whose branches are deleted
   - [Run 52286875900](https://github.com/maxrantil/github-workflow-test/actions/runs/52286875900): all ten workflows passed
