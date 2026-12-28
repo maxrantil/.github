@@ -474,6 +474,21 @@ jobs:
 - Executes two parallel jobs for efficiency: `ansible-lint` (includes yamllint) and `ansible-syntax` (~1-2 minutes total on typical playbooks)
 - Uses Python 3.12 with explicit `contents: read` permission for security best practices
 
+**Collections**:
+
+List the collections that the playbook needs in `requirements.yml` in the working directory. Both jobs install them first; without the file, this step installs nothing.
+
+```yaml
+# requirements.yml
+collections:
+  - name: ansible.posix
+    version: 2.2.2
+```
+
+- Pin an exact version of every collection, and of the collections it depends on, so that a new release does not change the result unnoticed. ansible-core itself is not pinned
+- This step does not install roles, so the syntax check fails for a playbook that needs a role from the file. The old format, a list without the `collections` key, stops the job with an error
+- The file decides which third-party code is downloaded and loaded. Review changes to it like code, and call this workflow from `pull_request`, not from `pull_request_target`
+
 **Custom Configuration**:
 
 Create `.ansible-lint` in your repository root to customize ansible-lint rules:
@@ -556,6 +571,10 @@ Common issues and solutions:
 - **Syntax check fails with "undefined variable"**:
   - Error: `The error appears to be in 'playbook.yml': line 10, column 3`
   - Solution: Ensure all variables are defined in `vars`, `defaults`, or inventory files
+
+- **"couldn't resolve module/action" errors**:
+  - Error: `couldn't resolve module/action 'synchronize'`
+  - Solution: Add the collection that contains the module to `requirements.yml` in the working directory
 
 - **"playbook not found" errors**:
   - Error: `ERROR! the playbook: playbook.yml could not be found`
